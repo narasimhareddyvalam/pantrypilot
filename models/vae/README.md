@@ -32,6 +32,11 @@ Two groups of training photos are left out on purpose: `img_00341`-`img_00400`, 
 
 **Sample format.** A folder of 128 x 32 grayscale PNGs. The crops, the VAE's samples and the GAN's samples all use it, so `measure_samples.py` works on any of them.
 
+**Saving samples.** Save each sample as an 8-bit grayscale PNG, with each pixel set to its value (0 to 1) times 255 and no contrast stretching, so every model is measured the same way.
+- `train_vae.py` does this with `Image.fromarray(np.round(x * 255).astype(np.uint8))`, where `x` is one 32 x 128 sample.
+- With Keras, use `keras.utils.save_img(path, x * 255, scale=False)`, where `x` is 32 x 128 x 1. It cuts off decimals instead of rounding, so a pixel can differ by 1 out of 255.
+- Don't use Keras's default (`scale=True`): it stretches every picture's contrast.
+
 The photos, the crops and the decoder stay out of Git (`data/` and `*.keras` are in `.gitignore`). The 500 VAE samples are kept in `samples/` (about 1 MB), so anyone can check the VAE row on the same pictures.
 
 ## Run
@@ -41,6 +46,7 @@ From the project folder, after installing `backend/requirements.txt`:
 ```bash
 backend/.venv/bin/python models/vae/make_crops.py                                            # about 10 seconds
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/crops/real_evaluation  # about 15 seconds
+backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/crops/train            # about 15 seconds
 backend/.venv/bin/python models/vae/train_vae.py                                             # about 4 minutes
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/samples                    # about 15 seconds
 ```
@@ -53,13 +59,13 @@ Times are from a MacBook with an M1 chip.
 
 A VAE has two halves. The encoder squeezes a 128 x 32 date picture into 32 hidden numbers, and the decoder rebuilds the picture from them. It learns from two scores:
 
-- **Rebuild loss:** how far each rebuilt picture is from the real one, added up over its pixels.
+- **Rebuild loss:** binary cross-entropy between each real pixel and its rebuilt pixel, added up over the 4,096 pixels of the picture.
 - **KL loss:** keeps the hidden numbers close to a normal bell curve, so random numbers from that curve can be turned into new pictures.
 
 After training, 500 sets of random numbers go through the decoder to make 500 new date pictures.
 
-- **Encoder:** two convolution layers (32 and 64 filters, each halving the size), a dense layer of 128, then the 32 means and 32 log variances.
-- **Decoder:** the same in reverse, ending in a sigmoid so pixels are 0 to 1.
+- **Encoder:** two convolution layers (32 and 64 filters, each halving the size, to 16 x 64 and then 8 x 32), a dense layer of 128, then two dense layers for the 32 means and the 32 log variances.
+- **Decoder:** a dense layer of 16,384 (8 x 32 x 64) reshaped to 8 x 32 x 64, two transposed convolution layers (64 and 32 filters, each doubling the size, to 16 x 64 and then 32 x 128), and a last convolution layer with one filter and a sigmoid, so pixels are 0 to 1.
 - **Settings, chosen before training:** seed 0, 100 epochs, batch size 32, Adam with learning rate 0.001. Nothing was tuned on the evaluation crops.
 - **Training:** rebuild loss 2783 at epoch 1, 2391 at epoch 50 and 2328 at epoch 100 (still falling slowly). KL loss 34 at the end.
 
@@ -78,14 +84,19 @@ Each row was measured once, on Nov 29, 2026.
 | Samples | Readability | Realism | Diversity |
 |---|---|---|---|
 | Real evaluation crops (the yardstick) | 0.98 | 0.36 | 0.288 |
+| Real training crops (what the VAE learned from) | 0.98 | 0.48 | 0.278 |
 | VAE (500 samples) | 0.56 | 0.43 | 0.117 |
 
-- About half of the VAE's pictures read as a date, against almost all the real crops. Many samples show clear dates like `2021.08.18`, and others are blurry (see the grid).
-- The VAE's pictures are less varied than the real crops (0.117 against 0.288). A VAE tends to make smooth, average-looking pictures.
-- The VAE scores higher on realism than the real crops (0.43 against 0.36). The CNN gives smooth, centred date pictures a high score, so realism alone doesn't show that a picture looks real. It has to be read together with readability and diversity.
+- About half of the VAE's pictures read as a date, against almost all the real crops. The year is often clear, but the month and day are mostly blurry, so the text reader often gets them wrong (see the grid).
+- The VAE's pictures are less varied than the real crops (0.117 against 0.288 and 0.278). A VAE tends to make smooth, average-looking pictures.
+- On realism, the VAE (0.43) is above the real evaluation crops (0.36) but below its own training crops (0.48). The CNN gives smooth, centred date pictures a high score, so realism alone doesn't show that a picture looks real. It has to be read together with readability and diversity.
+
+What was tried:
+- **One run.** The settings were chosen before training and not changed: seed 0, 100 epochs, batch size 32, Adam with learning rate 0.001, 32 hidden numbers, and the KL loss counted once. No other settings were tried, and the evaluation crops weren't used to choose anything.
+- **Not tried yet.** The rebuild loss was still falling slowly at epoch 100, so more epochs might give sharper samples.
 
 Known limits:
-- Realism is only a stand-in. The CNN learned from whole text lines, like "Best Before: 21.01.22", not from tight date boxes, so even the real date crops score only 0.36. Generated samples should be compared with the real crops row, not with 1.
+- Realism is only a stand-in. The CNN learned from whole text lines, like "Best Before: 21.01.22", not from tight date boxes, so even the real date crops score only 0.36 and 0.48. Generated samples should be compared with the real crops rows, not with 1.
 - Readability uses the scanner's simple date check, where two groups of digits with a separator count, so a blurry picture can still pass.
 - Diversity counts every pixel, so background brightness counts as much as the digits, and random noise would score high. It should be read together with the other two.
 - Every box is stretched to 128 x 32, the same as the CNN, so long dates look squeezed.
