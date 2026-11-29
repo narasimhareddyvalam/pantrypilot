@@ -844,9 +844,99 @@ dialog::backdrop {
   transform: translateX(-50%);
 }
 
-/* People who ask for less motion get a still scan line. */
+/* ------------------------------------------------------------------ */
+/* Small animations                                                    */
+/* ------------------------------------------------------------------ */
+
+/* A tab, a chat bubble and a field error ease in when they appear. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.view:not([hidden]) {
+  animation: rise-in 0.2s ease-out;
+}
+
+.bubble,
+.field-message {
+  animation: rise-in 0.18s ease-out;
+}
+
+/* Buttons sink a little when pressed, so a tap feels like a press. */
+.button,
+.chip,
+.item-actions button {
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.button:active,
+.chip:active {
+  transform: scale(0.97);
+}
+
+.item-actions button:active {
+  transform: scale(0.9);
+}
+
+/* The "Saved" message slides up from the tab bar. */
+.toast:not([hidden]) {
+  animation: toast-up 0.25s ease-out;
+}
+
+@keyframes toast-up {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Three bouncing dots while the assistant thinks. */
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 6px 2px;
+}
+
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: dot-bounce 1s infinite ease-in-out;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* People who ask for less motion get a still scan line and no animations. */
 @media (prefers-reduced-motion: reduce) {
-  .photo-frame.is-reading .scan-line {
+  .photo-frame.is-reading .scan-line,
+  .view:not([hidden]),
+  .bubble,
+  .field-message,
+  .toast:not([hidden]),
+  .dots i {
     animation: none;
+  }
+
+  .button,
+  .chip,
+  .item-actions button {
+    transition: none;
+  }
+
+  .button:active,
+  .chip:active,
+  .item-actions button:active {
+    transform: none;
   }
 }

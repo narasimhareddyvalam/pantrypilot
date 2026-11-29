@@ -972,6 +972,20 @@ function addBubble(role, text) {
   return bubble;
 }
 
+// Add a "thinking" bubble with three bouncing dots. Screen readers hear "Thinking…".
+function addThinkingBubble() {
+  const bubble = addBubble("assistant", "");
+  bubble.classList.add("bubble-thinking");
+  bubble.appendChild(makeElement("span", "visually-hidden", "Thinking…"));
+  const dots = makeElement("span", "dots", "");
+  dots.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i++) {
+    dots.appendChild(makeElement("i", "", ""));
+  }
+  bubble.appendChild(dots);
+  return bubble;
+}
+
 // Add a bubble that says what went wrong, with a Try again button.
 function addErrorBubble(message, question) {
   const bubble = makeElement("div", "bubble bubble-error", "");
@@ -1004,8 +1018,7 @@ async function sendQuestion(question, isRetry) {
   if (!isRetry) {
     addBubble("user", cleanQuestion);
   }
-  const thinking = addBubble("assistant", "Thinking…");
-  thinking.classList.add("bubble-thinking");
+  const thinking = addThinkingBubble();
 
   try {
     const answer = await askAssistant(cleanQuestion);
