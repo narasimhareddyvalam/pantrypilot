@@ -21,6 +21,10 @@ const REQUEST_TIMEOUT_MS = 30000;
 // Where the sample pantry is kept in this browser.
 const SAMPLE_PANTRY_KEY = "pantrypilot.samplePantry";
 
+// A date outside these years is almost always a typo, like 2207 instead of 2027.
+const EARLIEST_YEAR = 2000;
+const MOST_YEARS_AHEAD = 20;
+
 // The words the page shows for each label type.
 const LABEL_NAMES = {
   expiration: "Use by / Expires",
@@ -230,6 +234,16 @@ function readItemForm(form) {
   }
   if (date !== "" && parseDate(date) === null) {
     throw makeFieldError("date", "Date must look like 2027-01-05.");
+  }
+  if (date !== "") {
+    const year = Number(date.slice(0, 4));
+    if (year < EARLIEST_YEAR || year > new Date().getFullYear() + MOST_YEARS_AHEAD) {
+      throw makeFieldError("date", "Please check the year.");
+    }
+    // A "made on" date is the day the food was made, so it can't be after today.
+    if (labelType === "manufacturing" && daysFromToday(date) > 0) {
+      throw makeFieldError("date", "A made on date can't be in the future.");
+    }
   }
 
   // An empty label or date means "unknown", which the pantry stores as null.
