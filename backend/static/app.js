@@ -28,6 +28,9 @@ const MOST_YEARS_AHEAD = 20;
 // In the pantry, a date this many days away or less is "soon" and shows in amber.
 const SOON_DAYS = 3;
 
+// Near the question limit, the page shows how many characters are left.
+const SHOW_COUNT_FROM = 50;
+
 // The words the page shows for each label type.
 const LABEL_NAMES = {
   expiration: "Use by / Expires",
@@ -1020,7 +1023,18 @@ function submitQuestion(event) {
     return;
   }
   $("question").value = "";
+  updateQuestionCount();
   sendQuestion(question, false);
+}
+
+// Show how many characters are left, but only near the limit, so the box stays clean.
+// The limit comes from the box itself (maxlength="300" in index.html).
+function updateQuestionCount() {
+  const box = $("question");
+  const left = box.maxLength - box.value.length;
+  const count = $("question-count");
+  count.textContent = left + " left";
+  count.hidden = left > SHOW_COUNT_FROM;
 }
 
 // ---------------------------------------------------------------------------
@@ -1073,6 +1087,7 @@ function setUpPage() {
   // Assistant tab
   $("ask-form").addEventListener("submit", submitQuestion);
   $("question").addEventListener("input", updateSendButton);
+  $("question").addEventListener("input", updateQuestionCount);
   for (const chip of document.querySelectorAll("#suggestions .chip")) {
     chip.addEventListener("click", function () {
       sendQuestion(chip.textContent, false);
