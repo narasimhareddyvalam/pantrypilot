@@ -144,9 +144,9 @@
 
       <form id="ask-form" class="ask-form">
         <label for="question" class="visually-hidden">Your question</label>
-        <input id="question" name="question" type="text" maxlength="300" autocomplete="off" placeholder="Ask a question">
+        <input id="question" name="question" type="text" maxlength="300" autocomplete="off" placeholder="Ask a question" aria-describedby="question-count">
         <button id="ask-send" class="button button-primary" type="submit" disabled>Ask</button>
-        <p id="question-count" class="question-count" hidden></p>
+        <p id="question-count" class="question-count" aria-live="polite"></p>
       </form>
     </section>
 

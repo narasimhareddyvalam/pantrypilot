@@ -82,13 +82,13 @@ Known limits:
 - The phone sends the question and the whole pantry list to `POST /assistant` (`backend/assistant.py`).
 - The server checks them first: a question of 1 to 300 characters, at most 200 items, and items in the wrong shape are skipped.
 - It adds today's date and works out each item's date and days left itself ("Dec 3, 2026", "in 4 days"), so Gemini doesn't have to count days.
-- Gemini (`gemini-3.5-flash-lite`) gets a fixed set of rules, plus the pantry list as data, so a product name can't change the rules.
+- Gemini (`gemini-3.5-flash-lite`) gets a fixed set of rules, plus the pantry list marked as data, with a rule never to follow instructions written inside it. In the test, a product name that tells the assistant to say all food is safe didn't work.
 - The rules: only talk about date labels and the pantry (which item to use first counts as a pantry question), never guess a date, say plainly when something isn't known, never say a food is safe or unsafe to eat, and answer in short plain sentences.
 - When Gemini is down or takes more than 20 seconds, the user sees "The assistant isn't available right now. Please try again." with a Try again button. Without a key, the user sees "The assistant isn't set up on this computer yet."
 
-**Results:** 14 of 15 test questions passed, no answer said a food is safe to eat, and all three error cases passed (see Results above). The saved example above is the demo backup.
+**Results:** 14 of 15 test questions passed, no answer said a food is safe to eat, and all three error cases passed (see Results above). One rule was added after question 6 failed in an earlier run. The saved example above is the demo backup.
 
-**For the main README:** The Assistant tab answers questions about date labels and the user's own pantry with Google Gemini (`gemini-3.5-flash-lite`). Each computer needs its own free Gemini key in `backend/.env` (see `models/llm/README.md`). The assistant never says food is safe to eat, and it passed 14 of 15 fixed test questions.
+**For the main README:** The Assistant tab answers questions about date labels and the user's own pantry with Google Gemini (`gemini-3.5-flash-lite`). Each computer needs its own free Gemini key in `backend/.env` (see `models/llm/README.md`). In a test with 15 fixed questions, 14 passed and no answer said a food is safe to eat (one rule was added after question 6 failed in an earlier run).
 
 ## Credit
 

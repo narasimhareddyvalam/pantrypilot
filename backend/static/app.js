@@ -25,8 +25,11 @@ const SAMPLE_PANTRY_KEY = "pantrypilot.samplePantry";
 const EARLIEST_YEAR = 2000;
 const MOST_YEARS_AHEAD = 20;
 
-// In the pantry, a date this many days away or less is "soon" and shows in amber.
+// In the pantry, a date this many days away or less is "soon" and shows in bronze.
 const SOON_DAYS = 3;
+
+// A "made on" date is the day the food was made, so it can't be after today.
+const MADE_ON_IN_FUTURE = "A made on date can't be in the future.";
 
 // Near the question limit, the page shows how many characters are left.
 const SHOW_COUNT_FROM = 50;
@@ -248,7 +251,7 @@ function readItemForm(form) {
     }
     // A "made on" date is the day the food was made, so it can't be after today.
     if (labelType === "manufacturing" && daysFromToday(date) > 0) {
-      throw makeFieldError("date", "A made on date can't be in the future.");
+      throw makeFieldError("date", MADE_ON_IN_FUTURE);
     }
   }
 
@@ -285,6 +288,11 @@ function showFieldError(form, fieldName, message) {
   const input = form.elements[fieldName];
   const note = makeElement("p", "field-message", message);
   note.id = form.id + "-" + fieldName + "-error";
+  // When the cursor is already in this field (Enter was pressed there), moving it
+  // there again is not noticed, so the sentence is marked to be read out right away.
+  if (document.activeElement === input) {
+    note.setAttribute("role", "alert");
+  }
   input.insertAdjacentElement("afterend", note);
   input.closest(".field").classList.add("field-invalid");
   // Screen readers read the sentence out when the field gets the focus.
@@ -695,6 +703,12 @@ function makeElement(tag, className, text) {
   return element;
 }
 
+// A "made on" date says when the food was made, not when to use it, so it is
+// never shown as passed or soon, and the summary doesn't count it.
+function countsAsDue(item) {
+  return item.labelType !== "manufacturing";
+}
+
 // Build one row of the pantry list.
 function makeItemRow(item) {
   const row = makeElement("li", "item", "");
@@ -717,11 +731,13 @@ function makeItemRow(item) {
   }
   const days = daysFromToday(item.date);
   const whenText = makeElement("span", "item-when", describeDays(days));
-  // A passed date shows in red and a date in the next few days in amber, so they stand out.
-  if (days !== null && days < 0) {
-    whenText.classList.add("is-past");
-  } else if (days !== null && days <= SOON_DAYS) {
-    whenText.classList.add("is-soon");
+  // A passed date shows in red and a date in the next few days in bronze, so they stand out.
+  if (days !== null && countsAsDue(item)) {
+    if (days < 0) {
+      whenText.classList.add("is-past");
+    } else if (days <= SOON_DAYS) {
+      whenText.classList.add("is-soon");
+    }
   }
   when.appendChild(whenText);
 
@@ -759,7 +775,7 @@ function renderSummary(items) {
   let soon = 0;
   for (const item of items) {
     const days = daysFromToday(item.date);
-    if (days === null) {
+    if (days === null || !countsAsDue(item)) {
       continue;
     }
     if (days < 0) {
@@ -1046,13 +1062,19 @@ function submitQuestion(event) {
 }
 
 // Show how many characters are left, but only near the limit, so the box stays clean.
-// The limit comes from the box itself (maxlength="300" in index.html).
+// The limit comes from the box itself (maxlength="300" in index.html). The count is a
+// polite live region, so screen readers read it out too; it is empty away from the limit.
 function updateQuestionCount() {
   const box = $("question");
   const left = box.maxLength - box.value.length;
   const count = $("question-count");
-  count.textContent = left + " left";
-  count.hidden = left > SHOW_COUNT_FROM;
+  if (left === 1) {
+    count.textContent = "1 character left";
+  } else if (left <= SHOW_COUNT_FROM) {
+    count.textContent = left + " characters left";
+  } else {
+    count.textContent = "";
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1092,6 +1114,22 @@ function setUpPage() {
   for (const formId of ["review-form", "edit-form"]) {
     $(formId).addEventListener("input", function (event) {
       clearFieldError(event.target);
+      // If the label was the mistake behind "a made on date can't be in the future",
+      // a new label takes that date error away. Other date errors stay until the date is fixed.
+      if (event.target.name === "labelType") {
+        const dateNote = $(formId + "-date-error");
+        if (dateNote !== null && dateNote.textContent === MADE_ON_IN_FUTURE) {
+          clearFieldError($(formId).elements.date);
+        }
+      }
+    });
+    // Clearing a half-typed date leaves the box's value empty, as it already was,
+    // so no "input" event comes. Once the box is fully empty, its error goes away.
+    $(formId).elements.date.addEventListener("keyup", function (event) {
+      const box = event.target;
+      if (box.value === "" && !box.validity.badInput) {
+        clearFieldError(box);
+      }
     });
   }
   $("edit-cancel").addEventListener("click", function () {
