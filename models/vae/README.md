@@ -102,6 +102,18 @@ Known limits:
 - Every box is stretched to 128 x 32, the same as the CNN, so long dates look squeezed.
 - The VAE learned from only 743 crops and ran once. Its loss was still falling slowly at epoch 100.
 
+## For the slides
+
+**Method:** a small VAE learned from 743 real date pictures (128 x 32, grayscale). Its encoder squeezes each picture into 32 numbers, and its decoder turns 32 numbers back into a picture. After 100 epochs, 500 sets of random numbers became 500 new date pictures.
+
+**Picture:** `sample_grid.png` shows 32 of the new pictures.
+
+**Results:** the table in Results above, with the real evaluation crops, the real training crops and the VAE in one table.
+
+**In one line:** the VAE makes date-like pictures where the year is often clear but the month and day are mostly blurry, and they are less varied than real dates.
+
+**For the main README:** `models/vae` cuts 128 x 32 date pictures from the ExpDate photos, scores generated pictures for readability, realism and diversity, and trains a VAE that makes 500 new date pictures. Readability, realism and diversity: real evaluation crops 0.98, 0.36 and 0.288; real training crops 0.98, 0.48 and 0.278; VAE 0.56, 0.43 and 0.117.
+
 ## Credit
 
 - ExpDate dataset (CC BY 4.0), created at the Korea Institute of Science and Technology (KIST). Seker, A. C., & Ahn, S. C. (2022). A generalized framework for recognition of expiration dates on product packages using fully convolutional networks. *Expert Systems with Applications*, 203, 117310. https://doi.org/10.1016/j.eswa.2022.117310
