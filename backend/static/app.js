@@ -25,6 +25,9 @@ const SAMPLE_PANTRY_KEY = "pantrypilot.samplePantry";
 const EARLIEST_YEAR = 2000;
 const MOST_YEARS_AHEAD = 20;
 
+// In the pantry, a date this many days away or less is "soon" and shows in amber.
+const SOON_DAYS = 3;
+
 // The words the page shows for each label type.
 const LABEL_NAMES = {
   expiration: "Use by / Expires",
@@ -709,7 +712,15 @@ function makeItemRow(item) {
   } else {
     when.appendChild(makeElement("span", "stamp", formatDate(item.date)));
   }
-  when.appendChild(makeElement("span", "item-when", describeDays(daysFromToday(item.date))));
+  const days = daysFromToday(item.date);
+  const whenText = makeElement("span", "item-when", describeDays(days));
+  // A passed date shows in red and a date in the next few days in amber, so they stand out.
+  if (days !== null && days < 0) {
+    whenText.classList.add("is-past");
+  } else if (days !== null && days <= SOON_DAYS) {
+    whenText.classList.add("is-soon");
+  }
+  when.appendChild(whenText);
 
   // Bottom: Edit and Delete. The longer names help people who use a screen reader.
   const actions = makeElement("div", "item-actions", "");
@@ -734,6 +745,38 @@ function makeItemRow(item) {
   return row;
 }
 
+// Count the items whose date has passed or is coming soon, and show that above the list.
+function renderSummary(items) {
+  let past = 0;
+  let soon = 0;
+  for (const item of items) {
+    const days = daysFromToday(item.date);
+    if (days === null) {
+      continue;
+    }
+    if (days < 0) {
+      past = past + 1;
+    } else if (days <= SOON_DAYS) {
+      soon = soon + 1;
+    }
+  }
+
+  const summary = $("pantry-summary");
+  summary.textContent = "";
+  if (past === 1) {
+    summary.appendChild(makeElement("span", "summary-past", "1 item is past its date"));
+  } else if (past > 1) {
+    summary.appendChild(makeElement("span", "summary-past", past + " items are past their date"));
+  }
+  if (soon === 1) {
+    summary.appendChild(makeElement("span", "summary-soon", "1 item is due in the next " + SOON_DAYS + " days"));
+  } else if (soon > 1) {
+    summary.appendChild(makeElement("span", "summary-soon", soon + " items are due in the next " + SOON_DAYS + " days"));
+  }
+  // With nothing to warn about, there is no summary, so the page stays calm.
+  summary.hidden = past === 0 && soon === 0;
+}
+
 // Draw the whole pantry list.
 function renderPantry(items) {
   const list = $("pantry-list");
@@ -744,6 +787,7 @@ function renderPantry(items) {
   $("pantry-empty").hidden = items.length > 0;
   // If the browser blocks storage, a notice warns that the list won't be kept.
   $("storage-notice").hidden = !(USE_SAMPLE_PANTRY && storageBlocked);
+  renderSummary(items);
 }
 
 // Load the pantry again and draw it, or show what went wrong.

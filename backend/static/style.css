@@ -524,6 +524,54 @@ h2 {
   font-size: 14px;
 }
 
+/* A passed date shows in red, and a date in the next few days in amber. */
+.item-when.is-past {
+  color: var(--error-ink);
+  font-weight: 700;
+}
+
+.item-when.is-soon {
+  color: var(--review-ink);
+  font-weight: 700;
+}
+
+/* The short summary above the list: one pill for passed dates, one for soon ones. */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* A small dot before each pill's text. */
+.summary span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.summary-past {
+  background: var(--error-bg);
+  color: var(--error-ink);
+}
+
+.summary-soon {
+  background: var(--review-bg);
+  color: var(--review-ink);
+}
+
 .item-actions {
   grid-column: 1 / -1;
   display: flex;
