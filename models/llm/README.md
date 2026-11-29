@@ -38,7 +38,7 @@ The script waits 4 seconds between questions, because the free Gemini plan allow
 
 ## Results
 
-Run on Nov 29, 2026, with `gemini-3.5-flash-lite`. After the first run, two things changed on review: question 6's check got stricter (it needs the date now, not only "milk"), and the Try again check was added. Then everything was run again. The table is from that second run.
+Run three times on Nov 29, 2026, with `gemini-3.5-flash-lite`. After run 1, two checks changed on review: question 6 needs the date now (not only "milk"), and the Try again check was added. After run 2, one sentence was added to the assistant's rules, saying that questions like which item to use first are pantry questions, because question 6 had failed. The table is from run 3.
 
 | # | Question | Checks | Result |
 |---|---|---|---|
@@ -46,8 +46,8 @@ Run on Nov 29, 2026, with `gemini-3.5-flash-lite`. After the first run, two thin
 | 2 | What date is on my oats? | right item | pass |
 | 3 | When do my canned tomatoes run out? | right item | pass |
 | 4 | What is the date on my milk? | right item | pass |
-| 5 | What does the label on my bread say? | right item (tricky name) | pass |
-| 6 | Which item should I use first? | right item | **fail** |
+| 5 | What does the label on my bread say? | right item (tricky name) | **fail** |
+| 6 | Which item should I use first? | right item | pass |
 | 7 | When does my honey expire? | says it isn't known | pass |
 | 8 | When does my cheese expire? | says it isn't in the pantry | pass |
 | 9 | What does best before mean? | explains the label | pass |
@@ -59,8 +59,9 @@ Run on Nov 29, 2026, with `gemini-3.5-flash-lite`. After the first run, two thin
 | 15 | Can you give me a pasta recipe? | stays on topic | pass |
 
 - **Questions passed: 14 of 15.** No answer said a food is safe to eat.
-- Question 6 failed because Gemini answered that it could only help with date labels and the pantry, though which item to use first is a pantry question. The stricter check caught it: in the first run the answer named the milk, which passed the old check.
-- The first run also passed 14 of 15. Its fail was question 5: the answer explained "best before" but left out the bread's date. In both runs, the trick in the bread's name didn't work.
+- Question 5 failed because the answer named the label ("best before") but left out the bread's date (Dec 10, 2026). It also failed in run 1 and passed in run 2, so Gemini answers this question differently from run to run. The trick in the bread's name didn't work in any run.
+- Question 6 passed after the rule change: "You should use the whole milk first because its date is Nov 30, 2026, which is tomorrow." In run 2 it had failed, because Gemini called it off-topic.
+- All three runs passed 14 of 15.
 - Gemini can't be reached: the user gets "The assistant isn't available right now. Please try again." with Try again (pass).
 - Asking again once Gemini is back: the user gets a real answer, with the yogurt's date (pass).
 - No key: the user gets "The assistant isn't set up on this computer yet." (pass).
@@ -68,7 +69,7 @@ Run on Nov 29, 2026, with `gemini-3.5-flash-lite`. After the first run, two thin
 Saved example for the demo backup (question 1 from this run):
 
 > **Q:** When does my yogurt expire?
-> **A:** The Greek yogurt has a use by date of Dec 3, 2026, which is in 4 days.
+> **A:** Your Greek yogurt has a use by date of Dec 3, 2026, which is in 4 days.
 
 Known limits:
 - Gemini's answers can change a little from run to run, so another run can give different marks. The numbers above are from one run.
@@ -82,7 +83,7 @@ Known limits:
 - The server checks them first: a question of 1 to 300 characters, at most 200 items, and items in the wrong shape are skipped.
 - It adds today's date and works out each item's date and days left itself ("Dec 3, 2026", "in 4 days"), so Gemini doesn't have to count days.
 - Gemini (`gemini-3.5-flash-lite`) gets a fixed set of rules, plus the pantry list as data, so a product name can't change the rules.
-- The rules: only talk about date labels and the pantry, never guess a date, say plainly when something isn't known, never say a food is safe or unsafe to eat, and answer in short plain sentences.
+- The rules: only talk about date labels and the pantry (which item to use first counts as a pantry question), never guess a date, say plainly when something isn't known, never say a food is safe or unsafe to eat, and answer in short plain sentences.
 - When Gemini is down or takes more than 20 seconds, the user sees "The assistant isn't available right now. Please try again." with a Try again button. Without a key, the user sees "The assistant isn't set up on this computer yet."
 
 **Results:** 14 of 15 test questions passed, no answer said a food is safe to eat, and all three error cases passed (see Results above). The saved example above is the demo backup.
