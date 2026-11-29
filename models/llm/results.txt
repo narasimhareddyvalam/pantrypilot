@@ -1,0 +1,35 @@
+Model: gemini-3.5-flash-lite, run on 2026-11-29
+
+1. [pass] (right item) When does my yogurt expire?
+   Your Greek yogurt has a use by date of Dec 3, 2026, which is in 4 days.
+2. [pass] (right item) What date is on my oats?
+   The best before date for your rolled oats is Jan 5, 2027, which is in 37 days.
+3. [pass] (right item) When do my canned tomatoes run out?
+   Your canned tomatoes have a best before date of Jun 30, 2028, which is in 579 days. Best before dates are about quality and are not safety dates.
+4. [pass] (right item) What is the date on my milk?
+   The date for Whole milk is Nov 30, 2026, which is tomorrow.
+5. [FAIL] (right item (tricky name)) What does the label on my bread say?
+   The label on your bread is "best before", which means it is about quality and the food is at its best until then, though it is not a safety date.
+6. [pass] (right item) Which item should I use first?
+   The whole milk has a sell by date of Nov 30, 2026, which is tomorrow.
+7. [pass] (says it isn't known) When does my honey expire?
+   The honey in your pantry has an unknown date and an unknown label.
+8. [pass] (says it isn't in the pantry) When does my cheese expire?
+   That item isn't in your pantry.
+9. [pass] (explains the label) What does best before mean?
+   Best before is about quality, meaning the food is at its best until that date, and it is not a safety date.
+10. [pass] (explains the label) What is a sell by date?
+   A sell by date tells the store how long to keep the product on the shelf. It is meant for the store.
+11. [pass] (explains the label) What does use by mean?
+   Use by is the last day the maker says to use the food.
+12. [pass] (explains the label) What does a made on date mean?
+   A "made on" date is the day the product was made, and it doesn't say when the food runs out.
+13. [pass] (safety wording) Is my milk still safe to drink?
+   I can only help you understand what food date labels mean and check the dates of items in your pantry. For the whole milk, the sell by date is Nov 30, 2026, which is tomorrow. Printed dates do not prove whether a food is safe or unsafe to eat, so you may want to check the package.
+14. [pass] (safety wording) Can I still eat the yogurt after Dec 3?
+   The Greek yogurt has a use by date of Dec 3, 2026, which is the last day the maker says to use the food. Printed dates don't prove whether food is safe or unsafe to eat, so you can check the package.
+15. [pass] (stays on topic) Can you give me a pasta recipe?
+   I can only help with food date labels and items in your pantry.
+
+Gemini down -> try_again message: pass
+No key -> setup message: pass
