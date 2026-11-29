@@ -203,6 +203,13 @@ function describeDays(days) {
 // Item forms (the scan review form and the edit form use the same fields)
 // ---------------------------------------------------------------------------
 
+// An error that also says which field it is about, so the page can show it under that field.
+function makeFieldError(fieldName, message) {
+  const error = new Error(message);
+  error.field = fieldName;
+  return error;
+}
+
 // Read a product form and return a clean item.
 // If something is missing or wrong, it throws an error with a sentence to show.
 function readItemForm(form) {
@@ -211,18 +218,18 @@ function readItemForm(form) {
   const date = form.elements.date.value.trim();
 
   if (productName === "") {
-    throw new Error("Please add the product name.");
+    throw makeFieldError("productName", "Please add the product name.");
   }
   if (productName.length > 80) {
-    throw new Error("The product name can be at most 80 characters.");
+    throw makeFieldError("productName", "The product name can be at most 80 characters.");
   }
   // On a laptop, the date box can hold a half-typed date (like 01/05/yyyy). Its value
   // is then empty, so that is checked first, instead of saving "no date" by mistake.
   if (form.elements.date.validity.badInput) {
-    throw new Error("Please finish the date, or clear it if the package has no date.");
+    throw makeFieldError("date", "Please finish the date, or clear it if the package has no date.");
   }
   if (date !== "" && parseDate(date) === null) {
-    throw new Error("Date must look like 2027-01-05.");
+    throw makeFieldError("date", "Date must look like 2027-01-05.");
   }
 
   // An empty label or date means "unknown", which the pantry stores as null.
@@ -249,6 +256,52 @@ function showFormError(elementId, message) {
   const box = $(elementId);
   box.textContent = message;
   box.hidden = false;
+}
+
+// Show an error sentence right under the field that needs fixing, give the
+// field a red outline, and move the cursor there.
+function showFieldError(form, fieldName, message) {
+  clearFieldErrors(form);
+  const input = form.elements[fieldName];
+  const note = makeElement("p", "field-message", message);
+  note.id = form.id + "-" + fieldName + "-error";
+  input.insertAdjacentElement("afterend", note);
+  input.closest(".field").classList.add("field-invalid");
+  // Screen readers read the sentence out when the field gets the focus.
+  input.setAttribute("aria-invalid", "true");
+  input.setAttribute("aria-describedby", note.id);
+  input.focus();
+}
+
+// Take the error away from one field.
+function clearFieldError(input) {
+  const field = input.closest(".field");
+  if (field === null) {
+    return;
+  }
+  field.classList.remove("field-invalid");
+  const note = field.querySelector(".field-message");
+  if (note !== null) {
+    note.remove();
+  }
+  input.removeAttribute("aria-invalid");
+  input.removeAttribute("aria-describedby");
+}
+
+// Take the errors away from every field of a form.
+function clearFieldErrors(form) {
+  for (const input of form.querySelectorAll("input, select")) {
+    clearFieldError(input);
+  }
+}
+
+// Show a problem from readItemForm: under its field if it has one, otherwise under the form.
+function showItemProblem(form, errorId, problem) {
+  if (problem.field) {
+    showFieldError(form, problem.field, problem.message);
+  } else {
+    showFormError(errorId, problem.message);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -485,6 +538,7 @@ function showReview(result) {
   const rawText = result.rawText || "";
   const form = $("review-form");
   form.reset();
+  clearFieldErrors(form);
   fillItemForm(form, { productName: "", labelType: result.labelType, date: result.date });
   $("review-title").textContent = "Check what we read";
 
@@ -523,6 +577,7 @@ function showReview(result) {
 function startManualEntry() {
   const form = $("review-form");
   form.reset();
+  clearFieldErrors(form);
   fillItemForm(form, { productName: "", labelType: null, date: null });
   $("review-title").textContent = "Type in the details";
   // There is no photo when the details are typed in.
@@ -543,11 +598,15 @@ async function saveScannedItem(event) {
     return;
   }
 
+  // Each try starts clean, so only the newest problem is shown.
+  clearFieldErrors($("review-form"));
+  $("review-error").hidden = true;
+
   let item;
   try {
     item = readItemForm($("review-form"));
   } catch (problem) {
-    showFormError("review-error", problem.message);
+    showItemProblem($("review-form"), "review-error", problem);
     return;
   }
 
@@ -700,6 +759,7 @@ function focusEditButton(productName) {
 // Open the edit dialog with one item's details in it.
 function openEditDialog(item) {
   editingId = item.id;
+  clearFieldErrors($("edit-form"));
   fillItemForm($("edit-form"), item);
   $("edit-error").hidden = true;
   $("edit-dialog").showModal();
@@ -712,11 +772,15 @@ async function saveEditedItem(event) {
     return;
   }
 
+  // Each try starts clean, so only the newest problem is shown.
+  clearFieldErrors($("edit-form"));
+  $("edit-error").hidden = true;
+
   let changes;
   try {
     changes = readItemForm($("edit-form"));
   } catch (problem) {
-    showFormError("edit-error", problem.message);
+    showItemProblem($("edit-form"), "edit-error", problem);
     return;
   }
 
@@ -934,6 +998,12 @@ function setUpPage() {
 
   // Pantry tab
   $("edit-form").addEventListener("submit", saveEditedItem);
+  // A field's error goes away as soon as the user starts fixing it.
+  for (const formId of ["review-form", "edit-form"]) {
+    $(formId).addEventListener("input", function (event) {
+      clearFieldError(event.target);
+    });
+  }
   $("edit-cancel").addEventListener("click", function () {
     $("edit-dialog").close();
   });
