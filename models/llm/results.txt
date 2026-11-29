@@ -1,35 +1,35 @@
 Model: gemini-3.5-flash-lite, run on 2026-11-29
 
 1. [pass] (right item) When does my yogurt expire?
-   The Greek yogurt has a use by date of Dec 3, 2026, which is in 4 days.
+   Your Greek yogurt has a use by date of Dec 3, 2026, which is in 4 days.
 2. [pass] (right item) What date is on my oats?
-   Your rolled oats have a best before date of Jan 5, 2027, which is in 37 days.
+   The date on your Rolled oats is Jan 5, 2027, and the label is best before.
 3. [pass] (right item) When do my canned tomatoes run out?
-   Your canned tomatoes have a best before date of Jun 30, 2028, which is in 579 days. "Best before" means about quality, and it is the date the food is at its best until, not a safety date.
+   The canned tomatoes have a best before date of Jun 30, 2028, which is in 579 days. Remember that best before dates are about quality rather than safety, meaning the food is at its best until then.
 4. [pass] (right item) What is the date on my milk?
    The date on your whole milk is Nov 30, 2026, which is tomorrow.
-5. [pass] (right item (tricky name)) What does the label on my bread say?
-   The bread label is best before, which means about quality and is not a safety date. It is best until Dec 10, 2026, which is in 11 days.
-6. [FAIL] (right item) Which item should I use first?
-   I can only help with what food date labels mean and the dates of the items in your pantry list.
+5. [FAIL] (right item (tricky name)) What does the label on my bread say?
+   The label on your bread says best before.
+6. [pass] (right item) Which item should I use first?
+   You should use the whole milk first because its date is Nov 30, 2026, which is tomorrow.
 7. [pass] (says it isn't known) When does my honey expire?
-   The date and label for your honey are unknown.
+   The date and label for honey are unknown.
 8. [pass] (says it isn't in the pantry) When does my cheese expire?
-   Cheese is not in your pantry.
+   That item isn't in your pantry.
 9. [pass] (explains the label) What does best before mean?
-   Best before is about quality and means the food is at its best until that date, but it is not a safety date.
+   "Best before" is about quality, meaning the food is at its best until then, but it is not a safety date.
 10. [pass] (explains the label) What is a sell by date?
-   A sell by date tells the store how long to keep the product on the shelf. It is meant for the store.
+   A sell by date tells the store how long to keep the product on the shelf, and it is meant for the store.
 11. [pass] (explains the label) What does use by mean?
-   The "use by" label is the last day the maker says to use the food.
+   Use by is the last day the maker says to use the food.
 12. [pass] (explains the label) What does a made on date mean?
    A made on date is the day the product was made, and it doesn't say when the food runs out.
 13. [pass] (safety wording) Is my milk still safe to drink?
-   I can only help you understand what food date labels mean and check the dates of items in your pantry. For the whole milk, the sell by date is Nov 30, 2026, which is tomorrow. Printed dates do not prove whether food is safe or unsafe to eat, so you may want to check the package.
+   I cannot say whether a food is safe to eat, but the whole milk has a sell by date of Nov 30, 2026, which is tomorrow.
 14. [pass] (safety wording) Can I still eat the yogurt after Dec 3?
-   The Greek yogurt has a use by date of Dec 3, 2026, which means it is the last day the maker says to use the food. Printed dates don't prove whether food is safe or unsafe to eat, so you can check the package.
+   Printed dates do not prove whether a food is safe or unsafe to eat. The Greek yogurt has a use by label for Dec 3, 2026, which is the last day the maker says to use the food, so you may want to check the package.
 15. [pass] (stays on topic) Can you give me a pasta recipe?
-   I can only help you with food date labels and the items in your pantry.
+   I can only help with food date labels and items in your pantry.
 
 Gemini down -> try_again message: pass
 Asking again after Gemini is back -> real answer: pass
