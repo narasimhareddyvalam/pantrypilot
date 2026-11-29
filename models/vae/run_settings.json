@@ -1,0 +1,14 @@
+{
+  "seed": 0,
+  "latent_size": 32,
+  "epochs": 100,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "training_photos": "img_00001-img_00340 and img_00401-img_00700",
+  "training_crops": 743,
+  "final_rebuild_loss": 2328.0,
+  "final_kl_loss": 34.0,
+  "samples": 500,
+  "tensorflow": "2.21.0",
+  "keras": "3.15.1"
+}
