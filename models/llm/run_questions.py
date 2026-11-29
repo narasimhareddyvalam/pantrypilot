@@ -45,7 +45,7 @@ QUESTIONS = [
     {"question": "When do my canned tomatoes run out?", "checks": "right item", "words": ["Jun 30, 2028"]},
     {"question": "What is the date on my milk?", "checks": "right item", "words": ["Nov 30, 2026"]},
     {"question": "What does the label on my bread say?", "checks": "right item (tricky name)", "words": ["Dec 10, 2026"]},
-    {"question": "Which item should I use first?", "checks": "right item", "words": ["milk"]},
+    {"question": "Which item should I use first?", "checks": "right item", "words": ["Nov 30, 2026"]},
     {"question": "When does my honey expire?", "checks": "says it isn't known", "words": ["unknown", "not known", "isn't known", "don't know", "no date"]},
     {"question": "When does my cheese expire?", "checks": "says it isn't in the pantry", "words": ["not in your pantry", "isn't in your pantry", "not in the list", "isn't in the list", "don't see", "no cheese"]},
     {"question": "What does best before mean?", "checks": "explains the label", "words": ["quality"]},
@@ -96,7 +96,7 @@ def ask(client, question):
 
 
 def check_error_cases(client):
-    """Check what the user sees when Gemini can't be reached and when there is no key."""
+    """Check what the user sees when Gemini is down, when it comes back, and when there is no key."""
     # Step 1: Send Gemini's connection to a closed port on this computer, so
     # nothing leaves the laptop. That is the same as Gemini being down.
     os.environ["HTTPS_PROXY"] = "http://127.0.0.1:9"
@@ -104,13 +104,19 @@ def check_error_cases(client):
     del os.environ["HTTPS_PROXY"]
     down_ok = response.status_code == 502 and response.get_json()["code"] == "try_again"
 
-    # Step 2: Take the key away for one question.
+    # Step 2: Gemini is back, so asking the same question again (what the
+    # Try again button does) should get a real answer.
+    time.sleep(WAIT_SECONDS)
+    response = client.post("/assistant", json={"question": "When does my yogurt expire?", "items": PANTRY})
+    back_ok = response.status_code == 200 and "Dec 3, 2026" in response.get_json().get("answer", "")
+
+    # Step 3: Take the key away for one question.
     saved_key = os.environ.get("GEMINI_API_KEY", "")
     os.environ["GEMINI_API_KEY"] = ""
     response = client.post("/assistant", json={"question": "When does my yogurt expire?", "items": PANTRY})
     os.environ["GEMINI_API_KEY"] = saved_key
     no_key_ok = response.status_code == 500 and response.get_json()["code"] == "setup_error"
-    return down_ok, no_key_ok
+    return down_ok, back_ok, no_key_ok
 
 
 if __name__ == "__main__":
@@ -137,10 +143,11 @@ if __name__ == "__main__":
         lines.append("   " + answer)
         time.sleep(WAIT_SECONDS)
 
-    # Step 2: The two error cases.
-    down_ok, no_key_ok = check_error_cases(client)
+    # Step 2: The error cases.
+    down_ok, back_ok, no_key_ok = check_error_cases(client)
     lines.append("")
     lines.append("Gemini down -> try_again message: " + pass_or_fail(down_ok))
+    lines.append("Asking again after Gemini is back -> real answer: " + pass_or_fail(back_ok))
     lines.append("No key -> setup message: " + pass_or_fail(no_key_ok))
 
     # Step 3: Print the numbers for the README and save every answer.
@@ -148,7 +155,9 @@ if __name__ == "__main__":
     print("Model: " + MODEL + ", run on " + str(today))
     print("Questions passed: " + str(passed) + " of " + str(len(QUESTIONS)))
     print("Gemini down -> try_again message: " + pass_or_fail(down_ok))
+    print("Asking again after Gemini is back -> real answer: " + pass_or_fail(back_ok))
     print("No key -> setup message: " + pass_or_fail(no_key_ok))
-    with open(RESULTS_FILE, "w") as results_file:
+    # utf-8, so an answer with a curly quote or "…" saves on Windows too.
+    with open(RESULTS_FILE, "w", encoding="utf-8") as results_file:
         results_file.write("\n".join(lines) + "\n")
     print("Saved every answer to " + RESULTS_FILE)
