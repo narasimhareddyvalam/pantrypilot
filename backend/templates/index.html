@@ -199,6 +199,14 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- Icons for the Edit and Delete buttons on each pantry card. app.js copies them. -->
+  <template id="icon-edit">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 7.5l3 3" stroke="currentColor" stroke-width="2"/></svg>
+  </template>
+  <template id="icon-delete">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </template>
+
   <script src="{{ url_for('static', filename='sample_data.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
