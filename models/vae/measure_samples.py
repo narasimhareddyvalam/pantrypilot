@@ -1,7 +1,7 @@
 """
 measure_samples.py - PP-16, step 2 of 2.
 
-Scores any folder of 128 x 32 grayscale PNGs (the real crops, the VAE's
+Scores any folder of 8-bit 128 x 32 grayscale PNGs (the real crops, the VAE's
 samples or the GAN's samples), so they are all measured the same way:
   - readability: the share of pictures where the text reader reads something
     that looks like a date
@@ -38,13 +38,19 @@ SEED = 0
 # 1. HELPER FUNCTIONS
 # -------------------------------------------------------------------
 def load_pictures(folder):
-    """Load every 128 x 32 PNG in the folder as grayscale. Also returns how many were skipped."""
+    """Load every 8-bit 128 x 32 PNG in the folder as grayscale. Also returns how many were skipped."""
     pictures = []
     skipped = 0
     for name in sorted(os.listdir(folder)):
-        if not name.endswith(".png"):
+        # .png or .PNG both count.
+        if not name.lower().endswith(".png"):
             continue
         with Image.open(os.path.join(folder, name)) as picture:
+            # A 16-bit picture would be cut down when turned into 8-bit gray,
+            # so it would be scored wrong. It is skipped instead.
+            if picture.mode.startswith("I") or picture.mode == "F":
+                skipped = skipped + 1
+                continue
             picture = picture.convert("L")
         if picture.size != (128, 32):
             skipped = skipped + 1
@@ -103,7 +109,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     print("Folder:", folder)
-    print("Pictures:", len(pictures), "(skipped, not 128 x 32:", str(skipped) + ")")
+    print("Pictures:", len(pictures), "(skipped, not 8-bit 128 x 32:", str(skipped) + ")")
     print(f"Readability: {readability(pictures):.2f}")
     print(f"Realism:     {realism(pictures):.2f}")
     print(f"Diversity:   {diversity(pictures):.3f}")
