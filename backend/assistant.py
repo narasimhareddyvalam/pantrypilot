@@ -183,12 +183,15 @@ def ask_gemini(api_key, prompt):
                 config={"system_instruction": RULES},
             )
     except ClientError as error:
+        # Shown only in the terminal, so a wrong key can be told apart from no quota.
+        print("Gemini error:", error)
         # 429 means too many questions for now, so trying again later works.
         if error.code == 429:
             raise PantryError(NOT_AVAILABLE, 502, "try_again")
         # A wrong key or model name. Trying again won't fix these.
         raise PantryError(NOT_SET_UP, 500, "setup_error")
-    except Exception:
+    except Exception as error:
+        print("Gemini error:", error)
         # No answer in time, no internet, or a problem on Google's side.
         raise PantryError(NOT_AVAILABLE, 502, "try_again")
 
