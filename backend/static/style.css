@@ -443,6 +443,40 @@ h2 {
   font-weight: 700;
 }
 
+/* A field that needs fixing: a red outline, and the reason right under it.
+   The :focus lines keep the outline red while the cursor is in the field. */
+.field.field-invalid input,
+.field.field-invalid select,
+.field.field-invalid input:focus,
+.field.field-invalid select:focus {
+  border-color: var(--error-ink);
+}
+
+.field-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--error-ink);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* A small round "!" before the sentence, so the problem is easy to spot. */
+.field-message::before {
+  content: "!";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--error-ink);
+  color: var(--surface);
+  font-size: 12px;
+  line-height: 1;
+}
+
 /* ------------------------------------------------------------------ */
 /* Pantry tab                                                          */
 /* ------------------------------------------------------------------ */
