@@ -717,9 +717,27 @@ dialog::backdrop {
   position: sticky;
   bottom: calc(var(--tab-height) + env(safe-area-inset-bottom));
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 10px 0;
   background: var(--paper);
+}
+
+/* The box takes the room next to the Ask button, so both stay on one line
+   and only the "40 left" note goes to the line below. */
+.ask-form input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* "40 left" on its own line under the question box, near the limit. */
+.question-count {
+  flex: 0 0 100%;
+  margin: 0;
+  text-align: right;
+  color: var(--review-ink);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .ask-form .button {
