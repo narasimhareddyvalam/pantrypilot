@@ -1,14 +1,18 @@
-# Date crops and sample measures (VAE)
+# Date crops, sample measures and the VAE
 
-Makes the real date crops and the script that scores generated date images (ticket PP-16). The VAE (PP-17) trains on these crops, and the GAN uses the same crops and the same script, so the two can be compared fairly.
+Makes the real date crops and the script that scores generated date images (ticket PP-16), and trains a VAE that makes new date images (ticket PP-17). The GAN uses the same crops and the same script, so the two can be compared fairly.
 
 1. `make_crops.py` cuts the real date boxes out of the ExpDate photos as 128 x 32 grayscale PNGs.
 2. `measure_samples.py` scores any folder of 128 x 32 grayscale PNGs: readability, realism and diversity.
+3. `train_vae.py` trains a small VAE on the training crops and makes 500 new date images from random numbers.
 
 | File | What it does |
 |---|---|
 | `make_crops.py` | Cuts the date boxes of the chosen photos. Saves `data/crops/train/` and `data/crops/real_evaluation/`. |
 | `measure_samples.py` | Prints readability, realism and diversity for one folder of PNGs. |
+| `train_vae.py` | Trains the VAE, saves 500 samples to `data/vae_samples/`, the decoder to `data/vae_decoder.keras`, and `sample_grid.png` and `run_settings.json` here. |
+| `sample_grid.png` | 32 of the VAE's samples, for the slides. |
+| `run_settings.json` | The seed, settings, split, crop count, final losses and versions of the last run. |
 
 ## Data
 
@@ -27,7 +31,7 @@ Two groups of training photos are left out on purpose: `img_00341`-`img_00400`, 
 
 **Sample format.** A folder of 128 x 32 grayscale PNGs. The crops, the VAE's samples and the GAN's samples all use it, so `measure_samples.py` works on any of them.
 
-The photos and the crops stay out of Git (`data/` is in `.gitignore`).
+The photos, the crops, the samples and the decoder stay out of Git (`data/` and `*.keras` are in `.gitignore`).
 
 ## Run
 
@@ -36,11 +40,29 @@ From the project folder, after installing `backend/requirements.txt`:
 ```bash
 backend/.venv/bin/python models/vae/make_crops.py                                            # about 10 seconds
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/crops/real_evaluation  # about 15 seconds
+backend/.venv/bin/python models/vae/train_vae.py                                             # about 4 minutes
+backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/vae_samples           # about 15 seconds
 ```
 
-Windows: `backend\.venv\Scripts\python models\vae\make_crops.py`, then `backend\.venv\Scripts\python models\vae\measure_samples.py models\vae\data\crops\real_evaluation`
+Windows: the same commands with `backend\.venv\Scripts\python` and `\` in the paths, for example `backend\.venv\Scripts\python models\vae\train_vae.py`.
 
 Times are from a MacBook with an M1 chip.
+
+## The VAE
+
+A VAE has two halves. The encoder squeezes a 128 x 32 date picture into 32 hidden numbers, and the decoder rebuilds the picture from them. It learns from two scores:
+
+- **Rebuild loss:** how far each rebuilt picture is from the real one, added up over its pixels.
+- **KL loss:** keeps the hidden numbers close to a normal bell curve, so random numbers from that curve can be turned into new pictures.
+
+After training, 500 sets of random numbers go through the decoder to make 500 new date pictures.
+
+- **Encoder:** two convolution layers (32 and 64 filters, each halving the size), a dense layer of 128, then the 32 means and 32 log variances.
+- **Decoder:** the same in reverse, ending in a sigmoid so pixels are 0 to 1.
+- **Settings, chosen before training:** seed 0, 100 epochs, batch size 32, Adam with learning rate 0.001. Nothing was tuned on the evaluation crops.
+- **Training:** rebuild loss 2783 at epoch 1, 2391 at epoch 50 and 2328 at epoch 100 (still falling slowly). KL loss 34 at the end.
+
+![VAE samples](sample_grid.png)
 
 ## Measures
 
@@ -50,19 +72,26 @@ Times are from a MacBook with an M1 chip.
 
 ## Results
 
-Measured once on Nov 29, 2026.
+Each row was measured once, on Nov 29, 2026.
 
 | Samples | Readability | Realism | Diversity |
 |---|---|---|---|
 | Real evaluation crops (the yardstick) | 0.98 | 0.36 | 0.288 |
+| VAE (500 samples) | 0.56 | 0.43 | 0.117 |
+
+- About half of the VAE's pictures read as a date, against almost all the real crops. Many samples show clear dates like `2021.08.18`, and others are blurry (see the grid).
+- The VAE's pictures are less varied than the real crops (0.117 against 0.288). A VAE tends to make smooth, average-looking pictures.
+- The VAE scores higher on realism than the real crops (0.43 against 0.36). The CNN gives smooth, centred date pictures a high score, so realism alone doesn't show that a picture looks real. It has to be read together with readability and diversity.
 
 Known limits:
-- Realism is only a stand-in. The CNN learned from whole text lines, like "Best Before: 21.01.22", not from tight date boxes, so even the real date crops score only 0.36. Generated samples should be compared with this row, not with 1.
+- Realism is only a stand-in. The CNN learned from whole text lines, like "Best Before: 21.01.22", not from tight date boxes, so even the real date crops score only 0.36. Generated samples should be compared with the real crops row, not with 1.
 - Readability uses the scanner's simple date check, where two groups of digits with a separator count, so a blurry picture can still pass.
 - Diversity counts every pixel, so background brightness counts as much as the digits, and random noise would score high. It should be read together with the other two.
 - Every box is stretched to 128 x 32, the same as the CNN, so long dates look squeezed.
+- The VAE learned from only 743 crops and ran once. Its loss was still falling slowly at epoch 100.
 
 ## Credit
 
 - ExpDate dataset (CC BY 4.0), created at the Korea Institute of Science and Technology (KIST). Seker, A. C., & Ahn, S. C. (2022). A generalized framework for recognition of expiration dates on product packages using fully convolutional networks. *Expert Systems with Applications*, 203, 117310. https://doi.org/10.1016/j.eswa.2022.117310
 - [RapidOCR](https://github.com/RapidAI/RapidOCR) (Apache-2.0), which runs PaddleOCR's PP-OCRv6 models.
+- The VAE method: Kingma, D. P., & Welling, M. (2014). Auto-Encoding Variational Bayes. *ICLR 2014*. The layer layout follows the [Keras VAE example](https://keras.io/examples/generative/vae/) (Apache-2.0), written here without classes.
