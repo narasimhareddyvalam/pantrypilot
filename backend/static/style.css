@@ -472,17 +472,24 @@ h2 {
 
 /* Items sit on "shelves": plain rows with a line under each, not cards. */
 .shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each pantry item is a soft card. */
 .item {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 14px;
-  padding: 16px 0 12px;
-  border-bottom: 2px solid var(--line);
+  padding: 14px 12px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 
 .item-name {
@@ -508,20 +515,32 @@ h2 {
   font-weight: 700;
 }
 
+/* "In 4 days" as a small pill. A passed date is a red pill, and a date in the
+   next few days a bronze one. Items with no date have no pill. */
 .item-when {
-  color: var(--muted);
-  font-size: 14px;
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--badge-other-bg);
+  color: var(--badge-other-ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-/* A passed date shows in red, and a date in the next few days in amber. */
+.item-when:empty {
+  display: none;
+}
+
 .item-when.is-past {
-  color: var(--error-ink);
-  font-weight: 700;
+  background: var(--error-ink);
+  color: var(--surface);
 }
 
 .item-when.is-soon {
-  color: var(--review-ink);
-  font-weight: 700;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 /* The short summary above the list: one pill for passed dates, one for soon ones. */
@@ -565,24 +584,37 @@ h2 {
   grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 4px;
 }
 
+/* Pencil and trash icons: quiet until touched, still 44 px so they are easy to tap. */
 .item-actions button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
 }
 
-.item-actions .delete-button {
+.item-actions button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.item-actions button:hover,
+.item-actions button:focus-visible {
+  background: var(--badge-other-bg);
+  color: var(--ink);
+}
+
+.item-actions .delete-button:hover,
+.item-actions .delete-button:focus-visible {
+  background: var(--error-bg);
   color: var(--error-ink);
 }
 

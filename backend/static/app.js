@@ -725,15 +725,20 @@ function makeItemRow(item) {
   }
   when.appendChild(whenText);
 
-  // Bottom: Edit and Delete. The longer names help people who use a screen reader.
+  // Bottom: Edit and Delete as small pencil and trash icons. The longer names
+  // help people who use a screen reader, and the title shows when the mouse is over it.
   const actions = makeElement("div", "item-actions", "");
-  const editButton = makeElement("button", "edit-button", "Edit");
+  const editButton = makeElement("button", "edit-button", "");
+  editButton.appendChild($("icon-edit").content.cloneNode(true));
+  editButton.title = "Edit";
   editButton.type = "button";
   editButton.setAttribute("aria-label", "Edit " + item.productName);
   editButton.addEventListener("click", function () {
     openEditDialog(item);
   });
-  const deleteButton = makeElement("button", "delete-button", "Delete");
+  const deleteButton = makeElement("button", "delete-button", "");
+  deleteButton.appendChild($("icon-delete").content.cloneNode(true));
+  deleteButton.title = "Delete";
   deleteButton.type = "button";
   deleteButton.setAttribute("aria-label", "Delete " + item.productName);
   deleteButton.addEventListener("click", function () {
