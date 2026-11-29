@@ -27,32 +27,36 @@
 /* ------------------------------------------------------------------ */
 
 :root {
-  --paper: #f5f7f4;        /* page background: a cool shelf-liner white */
-  --surface: #ffffff;      /* fields, rows and dialogs */
-  --ink: #1d2633;          /* main text: blue-black, like printer ink */
-  --muted: #59656f;        /* helper text */
-  --line: #dde3df;         /* borders */
-  --shelf: #c3cec8;        /* dashed outlines */
-  --brand: #1f6e5b;        /* jar-glass green for main actions */
-  --brand-strong: #17584a;
-  --on-brand: #ffffff;
-  --stamp: #2b3a8c;        /* inkjet blue for printed dates */
-  --review-bg: #fff4d6;
-  --review-ink: #6b4800;
-  --error-bg: #fde8e6;
-  --error-ink: #9e1c14;
-  --focus: #2b3a8c;
+  /* The "Golden Summer Fields" palette: Dry Sage #ccd5ae, Beige #e9edc9,
+     Cornsilk #fefae0, Papaya Whip #faedcd and Light Bronze #d4a373. Text uses
+     darker olive and bronze from the same colors, so it stays easy to read. */
+  --paper: #fefae0;        /* page background: Cornsilk */
+  --surface: #fffdf3;      /* fields, rows and dialogs */
+  --ink: #2f3322;          /* main text: dark olive */
+  --muted: #646a4e;        /* helper text */
+  --line: #ccd5ae;         /* borders: Dry Sage */
+  --shelf: #b9c391;        /* dashed outlines */
+  --brand: #d4a373;        /* Light Bronze for main buttons */
+  --brand-strong: #c48f5c;
+  --on-brand: #2a2114;
+  --brand-text: #56622f;   /* olive for links and the open tab, darker so it reads as text */
+  --stamp: #7a4e25;        /* dark bronze for printed dates */
+  --review-bg: #faedcd;    /* Papaya Whip */
+  --review-ink: #74491f;
+  --error-bg: #f7ddd3;
+  --error-ink: #96301d;
+  --focus: #7a4e25;
 
-  --badge-expiration-bg: #fde8e6;
-  --badge-expiration-ink: #9e1c14;
-  --badge-best-bg: #e1f1eb;
-  --badge-best-ink: #17584a;
-  --badge-sell-bg: #fff1cc;
-  --badge-sell-ink: #6b4800;
-  --badge-made-bg: #e6ecfa;
-  --badge-made-ink: #2f4a86;
-  --badge-other-bg: #eceef1;
-  --badge-other-ink: #46505c;
+  --badge-expiration-bg: #f7ddd3;
+  --badge-expiration-ink: #96301d;
+  --badge-best-bg: #e9edc9;
+  --badge-best-ink: #48562a;
+  --badge-sell-bg: #faedcd;
+  --badge-sell-ink: #74491f;
+  --badge-made-bg: #e4e7d4;
+  --badge-made-ink: #4a5240;
+  --badge-other-bg: #eeecdd;
+  --badge-other-ink: #55584a;
 
   --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-stamp: "Doto", ui-monospace, "SF Mono", Menlo, monospace;
@@ -66,32 +70,33 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #131a19;
-    --surface: #1b2423;
-    --ink: #e5ecea;
-    --muted: #9aa8a4;
-    --line: #2c3836;
-    --shelf: #3b4a47;
-    --brand: #5cc0a3;
-    --brand-strong: #7ed3ba;
-    --on-brand: #0c1d18;
-    --stamp: #aebcff;
-    --review-bg: #3a2f12;
-    --review-ink: #f6d58a;
-    --error-bg: #3d1916;
-    --error-ink: #ffb4ab;
-    --focus: #aebcff;
+    --paper: #1c1f15;
+    --surface: #262a1d;
+    --ink: #f2f0dc;
+    --muted: #b3b799;
+    --line: #3b402d;
+    --shelf: #4d5339;
+    --brand: #d4a373;
+    --brand-strong: #e0b98f;
+    --on-brand: #231c12;
+    --brand-text: #ccd5ae;
+    --stamp: #e9c79c;
+    --review-bg: #3a2f1e;
+    --review-ink: #f1d6a6;
+    --error-bg: #3f1f18;
+    --error-ink: #f4b3a1;
+    --focus: #e9c79c;
 
-    --badge-expiration-bg: #3d1916;
-    --badge-expiration-ink: #ffb4ab;
-    --badge-best-bg: #16352d;
-    --badge-best-ink: #8fe0c6;
-    --badge-sell-bg: #3a2f12;
-    --badge-sell-ink: #f6d58a;
-    --badge-made-bg: #1d2742;
-    --badge-made-ink: #b7c6ff;
-    --badge-other-bg: #283130;
-    --badge-other-ink: #c3cdca;
+    --badge-expiration-bg: #3f1f18;
+    --badge-expiration-ink: #f4b3a1;
+    --badge-best-bg: #2f3622;
+    --badge-best-ink: #dde4bf;
+    --badge-sell-bg: #3a2f1e;
+    --badge-sell-ink: #f1d6a6;
+    --badge-made-bg: #2c3228;
+    --badge-made-ink: #ccd5ae;
+    --badge-other-bg: #2f3226;
+    --badge-other-ink: #cfd1bd;
   }
 }
 
@@ -150,7 +155,7 @@ h2[tabindex="-1"]:focus {
 .app-header svg {
   width: 28px;
   height: 28px;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .wordmark {
@@ -267,7 +272,7 @@ h2 {
 
 .button-quiet {
   background: transparent;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .button:disabled {
@@ -423,7 +428,7 @@ h2 {
 .field input:focus,
 .field select:focus,
 .ask-form input:focus {
-  border-color: var(--brand);
+  border-color: var(--brand-text);
 }
 
 .hint {
@@ -544,7 +549,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(12, 22, 20, 0.55);
+  background: rgba(28, 31, 21, 0.55);
 }
 
 /* ------------------------------------------------------------------ */
@@ -689,7 +694,7 @@ dialog::backdrop {
 }
 
 .tab[aria-current="page"] {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 /* A short bar marks the active tab, like a tab on a file folder. */
