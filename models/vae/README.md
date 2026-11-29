@@ -47,9 +47,16 @@ From the project folder, after installing `backend/requirements.txt`:
 backend/.venv/bin/python models/vae/make_crops.py                                            # about 10 seconds
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/crops/real_evaluation  # about 15 seconds
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/crops/train            # about 15 seconds
-backend/.venv/bin/python models/vae/train_vae.py                                             # about 4 minutes
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/samples                    # about 15 seconds
 ```
+
+The last line scores the 500 samples kept in Git, so it gives the VAE row in Results. To train the VAE again (about 4 minutes):
+
+```bash
+backend/.venv/bin/python models/vae/train_vae.py
+```
+
+Training again replaces `samples/`, `sample_grid.png` and `run_settings.json`, which are in Git. On another computer the new pictures and numbers can come out slightly different. `git restore models/vae/samples models/vae/sample_grid.png models/vae/run_settings.json` brings back the run in Git.
 
 Windows: the same commands with `backend\.venv\Scripts\python` and `\` in the paths, for example `backend\.venv\Scripts\python models\vae\train_vae.py`.
 

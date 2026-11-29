@@ -287,7 +287,7 @@ h2 {
   object-fit: contain;
 }
 
-/* The one moving thing on the page: a scan line while the date is being read. */
+/* A scan line moves over the photo while the date is being read. */
 .scan-line {
   display: none;
   position: absolute;
@@ -470,7 +470,7 @@ h2 {
 /* Pantry tab                                                          */
 /* ------------------------------------------------------------------ */
 
-/* Items sit on "shelves": plain rows with a line under each, not cards. */
+/* Pantry items are listed one under another, with a small gap. */
 .shelf {
   display: flex;
   flex-direction: column;
@@ -745,13 +745,13 @@ dialog::backdrop {
 }
 
 /* The box takes the room next to the Ask button, so both stay on one line
-   and only the "40 left" note goes to the line below. */
+   and only the "40 characters left" note goes to the line below. */
 .ask-form input {
   flex: 1 1 0;
   min-width: 0;
 }
 
-/* "40 left" on its own line under the question box, near the limit. */
+/* "40 characters left" on its own line under the question box, near the limit. */
 .question-count {
   flex: 0 0 100%;
   margin: 0;
@@ -759,6 +759,12 @@ dialog::backdrop {
   color: var(--review-ink);
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Away from the limit the count is empty. It stays on the page (taking no room),
+   so screen readers already know about it before the first count is read out. */
+.question-count:empty {
+  position: absolute;
 }
 
 .ask-form .button {
@@ -827,7 +833,7 @@ dialog::backdrop {
   right: 30%;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--brand);
+  background: var(--brand-text);
 }
 
 .toast {
