@@ -9,7 +9,7 @@
 // Until the pantry API and the assistant API are ready, the page uses
 // the sample data in sample_data.js. Set a switch to false when its API is ready.
 const USE_SAMPLE_PANTRY = true;
-const USE_SAMPLE_ASSISTANT = true;
+const USE_SAMPLE_ASSISTANT = false;
 
 // Phone photos are shrunk to this size before upload, so they send faster.
 const MAX_PHOTO_SIZE = 1600;
