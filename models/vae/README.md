@@ -10,7 +10,8 @@ Makes the real date crops and the script that scores generated date images (tick
 |---|---|
 | `make_crops.py` | Cuts the date boxes of the chosen photos. Saves `data/crops/train/` and `data/crops/real_evaluation/`. |
 | `measure_samples.py` | Prints readability, realism and diversity for one folder of PNGs. |
-| `train_vae.py` | Trains the VAE, saves 500 samples to `data/vae_samples/`, the decoder to `data/vae_decoder.keras`, and `sample_grid.png` and `run_settings.json` here. |
+| `train_vae.py` | Trains the VAE, saves 500 samples to `samples/`, the decoder to `data/vae_decoder.keras`, and `sample_grid.png` and `run_settings.json` here. |
+| `samples/` | The 500 samples the results below were measured on (about 1 MB). |
 | `sample_grid.png` | 32 of the VAE's samples, for the slides. |
 | `run_settings.json` | The seed, settings, split, crop count, final losses and versions of the last run. |
 
@@ -31,7 +32,7 @@ Two groups of training photos are left out on purpose: `img_00341`-`img_00400`, 
 
 **Sample format.** A folder of 128 x 32 grayscale PNGs. The crops, the VAE's samples and the GAN's samples all use it, so `measure_samples.py` works on any of them.
 
-The photos, the crops, the samples and the decoder stay out of Git (`data/` and `*.keras` are in `.gitignore`).
+The photos, the crops and the decoder stay out of Git (`data/` and `*.keras` are in `.gitignore`). The 500 VAE samples are kept in `samples/` (about 1 MB), so anyone can check the VAE row on the same pictures.
 
 ## Run
 
@@ -41,7 +42,7 @@ From the project folder, after installing `backend/requirements.txt`:
 backend/.venv/bin/python models/vae/make_crops.py                                            # about 10 seconds
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/crops/real_evaluation  # about 15 seconds
 backend/.venv/bin/python models/vae/train_vae.py                                             # about 4 minutes
-backend/.venv/bin/python models/vae/measure_samples.py models/vae/data/vae_samples           # about 15 seconds
+backend/.venv/bin/python models/vae/measure_samples.py models/vae/samples                    # about 15 seconds
 ```
 
 Windows: the same commands with `backend\.venv\Scripts\python` and `\` in the paths, for example `backend\.venv\Scripts\python models\vae\train_vae.py`.

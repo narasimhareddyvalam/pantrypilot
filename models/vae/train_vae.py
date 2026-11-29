@@ -23,7 +23,8 @@ from PIL import Image
 # -------------------------------------------------------------------
 VAE_DIR = os.path.dirname(os.path.abspath(__file__))
 TRAIN_CROPS_DIR = os.path.join(VAE_DIR, "data", "crops", "train")
-SAMPLES_DIR = os.path.join(VAE_DIR, "data", "vae_samples")
+# The samples are kept in Git (about 1 MB), so anyone can measure the same pictures.
+SAMPLES_DIR = os.path.join(VAE_DIR, "samples")
 DECODER_FILE = os.path.join(VAE_DIR, "data", "vae_decoder.keras")
 GRID_FILE = os.path.join(VAE_DIR, "sample_grid.png")
 SETTINGS_FILE = os.path.join(VAE_DIR, "run_settings.json")
