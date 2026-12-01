@@ -10,7 +10,8 @@ Makes the real date crops and the script that scores generated date images (tick
 |---|---|
 | `make_crops.py` | Cuts the date boxes of the chosen photos. Saves `data/crops/train/` and `data/crops/real_evaluation/`. |
 | `measure_samples.py` | Prints readability, realism and diversity for one folder of PNGs. |
-| `train_vae.py` | Trains the VAE, saves 500 samples to `samples/`, the decoder to `data/vae_decoder.keras`, and `sample_grid.png` and `run_settings.json` here. |
+| `train_vae.py` | Trains the VAE, saves 500 samples to `samples/`, and `vae_decoder.keras`, `sample_grid.png` and `run_settings.json` here. |
+| `vae_decoder.keras` | The trained decoder (about 2 MB). The app uses it to make new date pictures on the Scan tab. |
 | `samples/` | The 500 samples the results below were measured on (about 1 MB). |
 | `sample_grid.png` | 32 of the VAE's samples, for the slides. |
 | `run_settings.json` | The seed, settings, split, crop count, final losses and versions of the last run. |
@@ -37,7 +38,7 @@ Two groups of training photos are left out on purpose: `img_00341`-`img_00400`, 
 - With Keras, use `keras.utils.save_img(path, x * 255, scale=False)`, where `x` is 32 x 128 x 1. It cuts off decimals instead of rounding, so a pixel can differ by 1 out of 255.
 - Don't use Keras's default (`scale=True`): it stretches every picture's contrast.
 
-The photos, the crops and the decoder stay out of Git (`data/` and `*.keras` are in `.gitignore`). The 500 VAE samples are kept in `samples/` (about 1 MB), so anyone can check the VAE row on the same pictures.
+The photos and the crops stay out of Git (`data/` is in `.gitignore`). The 500 VAE samples are kept in `samples/` (about 1 MB), so anyone can check the VAE row on the same pictures. The decoder is kept in Git too, so the app can use it.
 
 ## Run
 
@@ -56,7 +57,7 @@ The last line scores the 500 samples kept in Git, so it gives the VAE row in Res
 backend/.venv/bin/python models/vae/train_vae.py
 ```
 
-Training again replaces `samples/`, `sample_grid.png` and `run_settings.json`, which are in Git. On another computer the new pictures and numbers can come out slightly different. `git restore models/vae/samples models/vae/sample_grid.png models/vae/run_settings.json` brings back the run in Git.
+Training again replaces `samples/`, `vae_decoder.keras`, `sample_grid.png` and `run_settings.json`, which are in Git. On another computer the new pictures and numbers can come out slightly different. `git restore models/vae/samples models/vae/vae_decoder.keras models/vae/sample_grid.png models/vae/run_settings.json` brings back the run in Git.
 
 Windows: the same commands with `backend\.venv\Scripts\python` and `\` in the paths, for example `backend\.venv\Scripts\python models\vae\train_vae.py`.
 
@@ -108,6 +109,10 @@ Known limits:
 - Diversity counts every pixel, so background brightness counts as much as the digits, and random noise would score high. It should be read together with the other two.
 - Every box is stretched to 128 x 32, the same as the CNN, so long dates look squeezed.
 - The VAE learned from only 743 crops and ran once. Its loss was still falling slowly at epoch 100.
+
+## In the app
+
+The Scan tab shows 8 date pictures that the VAE makes on the spot, and the "Show new examples" button makes 8 more. The app loads the decoder from `models/vae/vae_decoder.keras` the first time the page asks (`GET /vae/samples` in `backend/vae_samples.py`), and saves each picture the same way `train_vae.py` does. Without that file the app still runs, and the card stays hidden.
 
 ## For the slides
 

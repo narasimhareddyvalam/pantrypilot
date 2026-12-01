@@ -665,6 +665,56 @@ function resetScan() {
 }
 
 // ---------------------------------------------------------------------------
+// VAE examples on the Scan tab
+// ---------------------------------------------------------------------------
+
+let vaeBusy = false;   // true while the VAE is making pictures, so a second tap does nothing
+
+// Ask the server for 8 new date pictures from the VAE and show them.
+async function loadVaeSamples() {
+  if (vaeBusy) {
+    return;
+  }
+  vaeBusy = true;
+  const button = $("vae-more");
+  button.disabled = true;
+  button.textContent = "Making examples…";
+
+  let result = null;
+  let problem = null;
+  try {
+    result = await apiRequest("GET", "/vae/samples");
+  } catch (error) {
+    problem = error;
+  }
+
+  // The waiting is over, so the button comes back first.
+  vaeBusy = false;
+  button.disabled = false;
+  button.textContent = "Show new examples";
+
+  // The examples are extra, so if they can't be made, the card just goes away.
+  if (problem !== null) {
+    $("vae-card").hidden = true;
+    return;
+  }
+  showVaeSamples(result.samples);
+}
+
+// Put the new pictures in the card in place of the old ones, and show the card.
+function showVaeSamples(samples) {
+  const box = $("vae-pictures");
+  box.textContent = "";
+  for (const sample of samples) {
+    const picture = document.createElement("img");
+    picture.src = sample;
+    picture.alt = "A date label made by the VAE";
+    box.appendChild(picture);
+  }
+  $("vae-card").hidden = false;
+}
+
+// ---------------------------------------------------------------------------
 // Pantry tab
 // ---------------------------------------------------------------------------
 
@@ -1107,6 +1157,7 @@ function setUpPage() {
   $("retake").addEventListener("click", resetScan);
   $("review-retake").addEventListener("click", resetScan);
   $("review-form").addEventListener("submit", saveScannedItem);
+  $("vae-more").addEventListener("click", loadVaeSamples);
 
   // Pantry tab
   $("edit-form").addEventListener("submit", saveEditedItem);
@@ -1161,6 +1212,9 @@ function setUpPage() {
   $("sample-badge-assistant").hidden = !USE_SAMPLE_ASSISTANT;
 
   showTab("scan");
+
+  // The VAE examples load in the background, so the page doesn't wait for them.
+  loadVaeSamples();
 }
 
 setUpPage();

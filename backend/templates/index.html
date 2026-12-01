@@ -45,6 +45,14 @@
         <button id="manual-entry" class="button button-quiet" type="button">Type it in myself</button>
         <input id="photo-take" class="file-input" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="photo-choose" class="file-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
+        <!-- Examples: date pictures the VAE makes on the spot. app.js shows the card once the first pictures arrive. -->
+        <div id="vae-card" class="vae-card" hidden>
+          <h2 class="vae-title">Dates on packages can look like these</h2>
+          <div id="vae-pictures" class="vae-pictures"></div>
+          <p class="vae-caption">Made just now by our VAE (a generative AI model)</p>
+          <button id="vae-more" class="button button-secondary" type="button">Show new examples</button>
+        </div>
       </div>
 
       <!-- Preview: the photo, then reading it -->
