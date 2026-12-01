@@ -6,9 +6,9 @@
 // Settings
 // ---------------------------------------------------------------------------
 
-// Until the pantry API and the assistant API are ready, the page uses
-// the sample data in sample_data.js. Set a switch to false when its API is ready.
-const USE_SAMPLE_PANTRY = true;
+// The pantry API (SQLite) and the assistant API (Gemini) are switched on.
+// Set a switch to true to use the sample data in sample_data.js instead.
+const USE_SAMPLE_PANTRY = false;
 const USE_SAMPLE_ASSISTANT = false;
 
 // Phone photos are shrunk to this size before upload, so they send faster.
