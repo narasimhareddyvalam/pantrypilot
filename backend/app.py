@@ -26,6 +26,7 @@ from errors import PantryError
 from scan import scan_blueprint
 from assistant import assistant_blueprint
 from vae_samples import vae_blueprint
+from inventory import inventory_blueprint
 
 load_dotenv()
 
@@ -94,6 +95,7 @@ app.register_blueprint(scan_blueprint)
 # Blueprints: Yuhao and Sreeja register theirs here.
 app.register_blueprint(assistant_blueprint)
 app.register_blueprint(vae_blueprint)
+app.register_blueprint(inventory_blueprint)
 
 
 # ---------------------------------------------------------------------------
