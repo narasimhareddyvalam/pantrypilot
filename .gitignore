@@ -11,11 +11,13 @@ __pycache__/
 data/
 
 # Model weights stay out of Git (see models/cnn/README.md and models/bert/README.md).
-# The exceptions are the two small models the scanner needs to read labels:
-# the date CNN (6 MB) and the label-type BERT (18 MB).
+# The exceptions are the small models the app needs: the date CNN (6 MB) and
+# the label-type BERT (18 MB) that read labels, and the VAE decoder (2 MB)
+# that makes the example dates on the Scan tab.
 *.keras
 *.h5
 !models/cnn/date_cnn.keras
+!models/vae/vae_decoder.keras
 !models/bert/label_model/*.h5
 
 # macOS
