@@ -568,7 +568,7 @@ function showReview(result) {
   form.reset();
   clearFieldErrors(form);
   fillItemForm(form, { productName: "", labelType: result.labelType, date: result.date });
-  $("review-title").textContent = "Check what we read";
+  $("review-title").textContent = "Review details";
 
   // The photo stays in view, so the person can check the text against it.
   if (previewUrl !== null) {
@@ -585,9 +585,9 @@ function showReview(result) {
   const notice = $("review-notice");
   if (result.requiresReview) {
     if (rawText === "") {
-      notice.textContent = "We couldn't read the label. Type the details yourself or retake the photo.";
+      notice.textContent = "We couldn't read the date. Retake the photo or enter it manually.";
     } else {
-      notice.textContent = "Please check this. We weren't sure about everything we read.";
+      notice.textContent = "Please review these details before saving.";
     }
     notice.hidden = false;
   } else {
@@ -607,7 +607,7 @@ function startManualEntry() {
   form.reset();
   clearFieldErrors(form);
   fillItemForm(form, { productName: "", labelType: null, date: null });
-  $("review-title").textContent = "Type in the details";
+  $("review-title").textContent = "Enter details";
   // There is no photo when the details are typed in.
   $("review-photo").hidden = true;
   $("raw-text-box").hidden = true;
@@ -678,7 +678,7 @@ async function loadVaeSamples() {
   vaeBusy = true;
   const button = $("vae-more");
   button.disabled = true;
-  button.textContent = "Making examples…";
+  button.textContent = "Loading…";
 
   let result = null;
   let problem = null;
@@ -691,7 +691,7 @@ async function loadVaeSamples() {
   // The waiting is over, so the button comes back first.
   vaeBusy = false;
   button.disabled = false;
-  button.textContent = "Show new examples";
+  button.textContent = "Show more";
 
   // The examples are extra, so if they can't be made, the card just goes away.
   if (problem !== null) {
@@ -708,7 +708,7 @@ function showVaeSamples(samples) {
   for (const sample of samples) {
     const picture = document.createElement("img");
     picture.src = sample;
-    picture.alt = "A date label made by the VAE";
+    picture.alt = "Example of a printed date";
     box.appendChild(picture);
   }
   $("vae-card").hidden = false;

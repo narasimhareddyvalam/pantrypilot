@@ -394,10 +394,9 @@ h2 {
   border-radius: var(--radius-small);
 }
 
-.vae-caption {
-  margin: 10px 0 12px;
-  color: var(--muted);
-  font-size: 14px;
+/* Space between the pictures and the Show more button. */
+.vae-card .button {
+  margin-top: 14px;
 }
 
 /* ------------------------------------------------------------------ */

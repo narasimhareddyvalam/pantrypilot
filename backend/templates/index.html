@@ -33,7 +33,7 @@
     <!-- ================= Scan tab ================= -->
     <section id="view-scan" class="view" aria-labelledby="scan-title">
       <h1 id="scan-title">Scan a package</h1>
-      <p class="lead">Take a photo of the printed date. You check what we read before anything is saved.</p>
+      <p class="lead">Take a photo of the printed date. You'll review it before saving.</p>
 
       <!-- Start: pick a photo, or type the details in -->
       <div id="scan-start" class="panel">
@@ -42,16 +42,15 @@
           Take photo
         </button>
         <button id="choose-photo-button" class="button button-secondary" type="button">Choose photo</button>
-        <button id="manual-entry" class="button button-quiet" type="button">Type it in myself</button>
+        <button id="manual-entry" class="button button-quiet" type="button">Enter manually</button>
         <input id="photo-take" class="file-input" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="photo-choose" class="file-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
 
         <!-- Examples: date pictures the VAE makes on the spot. app.js shows the card once the first pictures arrive. -->
         <div id="vae-card" class="vae-card" hidden>
-          <h2 class="vae-title">Dates on packages can look like these</h2>
+          <h2 class="vae-title">Example date formats</h2>
           <div id="vae-pictures" class="vae-pictures"></div>
-          <p class="vae-caption">Made just now by our VAE (a generative AI model)</p>
-          <button id="vae-more" class="button button-secondary" type="button">Show new examples</button>
+          <button id="vae-more" class="button button-secondary" type="button">Show more</button>
         </div>
       </div>
 
@@ -76,10 +75,10 @@
 
       <!-- Review: check and fix what was read, then save -->
       <form id="review-form" class="panel" novalidate hidden>
-        <h2 id="review-title" class="review-title" tabindex="-1">Check what we read</h2>
+        <h2 id="review-title" class="review-title" tabindex="-1">Review details</h2>
         <img id="review-photo" class="review-photo" alt="Your photo of the package" hidden>
         <div id="raw-text-box" class="print-window">
-          <p class="print-caption">We read</p>
+          <p class="print-caption">Detected text</p>
           <p id="raw-text" class="stamp"></p>
         </div>
         <div id="review-notice" class="notice notice-review" role="status" hidden></div>
@@ -89,14 +88,14 @@
           <input id="review-name" name="productName" type="text" maxlength="80" autocomplete="off" placeholder="For example, Rolled oats">
         </div>
         <div class="field">
-          <label for="review-label">Label on the package</label>
+          <label for="review-label">Date label</label>
           <select id="review-label" name="labelType">
             <option value="best_before">Best before</option>
             <option value="expiration">Use by / Expires</option>
             <option value="sell_by">Sell by</option>
             <option value="manufacturing">Made on</option>
             <option value="other">Other date</option>
-            <option value="">No label, or not sure</option>
+            <option value="">Not sure</option>
           </select>
         </div>
         <div class="field">
@@ -147,7 +146,7 @@
       <div id="suggestions" class="suggestions">
         <button class="chip" type="button">What does best before mean?</button>
         <button class="chip" type="button">What is a sell by date?</button>
-        <button class="chip" type="button">What date is on my oats?</button>
+        <button class="chip" type="button">What should I use first?</button>
       </div>
 
       <form id="ask-form" class="ask-form">
@@ -158,7 +157,7 @@
       </form>
     </section>
 
-    <p id="safety-note" class="safety-note">Printed dates don't prove food is safe to eat.</p>
+    <p id="safety-note" class="safety-note">Printed dates are a guide, not a guarantee of food safety.</p>
   </main>
 
   <!-- Edit one pantry item -->
@@ -170,14 +169,14 @@
         <input id="edit-name" name="productName" type="text" maxlength="80" autocomplete="off">
       </div>
       <div class="field">
-        <label for="edit-label">Label on the package</label>
+        <label for="edit-label">Date label</label>
         <select id="edit-label" name="labelType">
           <option value="best_before">Best before</option>
           <option value="expiration">Use by / Expires</option>
           <option value="sell_by">Sell by</option>
           <option value="manufacturing">Made on</option>
           <option value="other">Other date</option>
-          <option value="">No label, or not sure</option>
+          <option value="">Not sure</option>
         </select>
       </div>
       <div class="field">

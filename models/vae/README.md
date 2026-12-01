@@ -112,7 +112,7 @@ Known limits:
 
 ## In the app
 
-The Scan tab shows 8 date pictures that the VAE makes on the spot, and the "Show new examples" button makes 8 more. The app loads the decoder from `models/vae/vae_decoder.keras` the first time the page asks (`GET /vae/samples` in `backend/vae_samples.py`), and saves each picture the same way `train_vae.py` does. Without that file the app still runs, and the card stays hidden.
+The Scan tab shows 8 date pictures that the VAE makes on the spot, and the "Show more" button makes 8 more. The app loads the decoder from `models/vae/vae_decoder.keras` the first time the page asks (`GET /vae/samples` in `backend/vae_samples.py`), and saves each picture the same way `train_vae.py` does. Without that file the app still runs, and the card stays hidden.
 
 ## For the slides
 

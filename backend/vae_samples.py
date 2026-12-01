@@ -28,7 +28,7 @@ NUMBER_OF_SAMPLES = 8
 # The decoder turns 32 hidden numbers into one picture (LATENT_SIZE in train_vae.py).
 LATENT_SIZE = 32
 
-NOT_AVAILABLE = "Example labels aren't available on this computer."
+NOT_AVAILABLE = "Examples aren't available right now."
 
 vae_blueprint = Blueprint("vae", __name__)
 
