@@ -3,7 +3,8 @@ train_vae.py - PP-17.
 
 Trains a small VAE (variational autoencoder) on the real training date crops
 from make_crops.py, then makes 500 new date pictures from random numbers.
-Saves a sample grid for the slides and the run settings next to this file.
+Saves the decoder (the app's Scan tab uses it), a sample grid for the slides
+and the run settings next to this file.
 
 Run from the project folder, after make_crops.py:
     backend/.venv/bin/python models/vae/train_vae.py
@@ -25,7 +26,8 @@ VAE_DIR = os.path.dirname(os.path.abspath(__file__))
 TRAIN_CROPS_DIR = os.path.join(VAE_DIR, "data", "crops", "train")
 # The samples are kept in Git (about 1 MB), so anyone can measure the same pictures.
 SAMPLES_DIR = os.path.join(VAE_DIR, "samples")
-DECODER_FILE = os.path.join(VAE_DIR, "data", "vae_decoder.keras")
+# The decoder is kept in Git too (about 2 MB), so the app can make new pictures.
+DECODER_FILE = os.path.join(VAE_DIR, "vae_decoder.keras")
 GRID_FILE = os.path.join(VAE_DIR, "sample_grid.png")
 SETTINGS_FILE = os.path.join(VAE_DIR, "run_settings.json")
 
@@ -162,7 +164,7 @@ if __name__ == "__main__":
     grid.save(GRID_FILE)
     print("Saved the sample grid to", GRID_FILE)
 
-    # Step 6: Save the decoder (kept out of Git) and the run settings.
+    # Step 6: Save the decoder and the run settings.
     decoder.save(DECODER_FILE)
     settings = {
         "seed": SEED,

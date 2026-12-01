@@ -363,6 +363,43 @@ h2 {
   overflow-wrap: break-word;
 }
 
+/* The VAE examples: a card of 8 date pictures under the photo buttons. */
+.vae-card {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.vae-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+/* 2 columns, so the 8 pictures make 4 rows. minmax(0, 1fr) lets the pictures
+   shrink on a narrow phone instead of pushing past the edge of the card. */
+.vae-pictures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* Each picture is 128 x 32 pixels, shown as wide as its column with the same shape. */
+.vae-pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.vae-caption {
+  margin: 10px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 /* ------------------------------------------------------------------ */
 /* Notices and forms                                                   */
 /* ------------------------------------------------------------------ */
