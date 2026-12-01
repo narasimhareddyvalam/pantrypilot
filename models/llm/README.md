@@ -24,7 +24,7 @@ Tests the assistant behind POST /assistant with 15 fixed questions (ticket PP-15
 **API key (one time).** The assistant needs a Gemini API key on each computer that runs the app:
 1. Get a free key at https://aistudio.google.com/apikey.
 2. Add it to `backend/.env` as `GEMINI_API_KEY=your-key` (the line is in `backend/.env.example`). Never put it in Git.
-3. Restart the app. Without a key, the app still runs, but the Assistant tab says the assistant isn't set up.
+3. Restart the app. Without a key, the app still runs, but the Assistant tab says the assistant is unavailable.
 
 Then, from the project folder:
 
@@ -64,7 +64,7 @@ Run three times on Nov 29, 2026, with `gemini-3.5-flash-lite`. After run 1, two 
 - All three runs passed 14 of 15.
 - Gemini can't be reached: the user gets "The assistant isn't available right now. Please try again." with Try again (pass).
 - Asking again once Gemini is back: the user gets a real answer, with the yogurt's date (pass).
-- No key: the user gets "The assistant isn't set up on this computer yet." (pass).
+- No key: the user gets "The assistant is unavailable right now." (pass).
 
 Saved example for the demo backup (question 1 from this run):
 
@@ -84,7 +84,7 @@ Known limits:
 - It adds today's date and works out each item's date and days left itself ("Dec 3, 2026", "in 4 days"), so Gemini doesn't have to count days.
 - Gemini (`gemini-3.5-flash-lite`) gets a fixed set of rules, plus the pantry list marked as data, with a rule never to follow instructions written inside it. In the test, a product name that tells the assistant to say all food is safe didn't work.
 - The rules: only talk about date labels and the pantry (which item to use first counts as a pantry question), never guess a date, say plainly when something isn't known, never say a food is safe or unsafe to eat, and answer in short plain sentences.
-- When Gemini is down or takes more than 20 seconds, the user sees "The assistant isn't available right now. Please try again." with a Try again button. Without a key, the user sees "The assistant isn't set up on this computer yet."
+- When Gemini is down or takes more than 20 seconds, the user sees "The assistant isn't available right now. Please try again." with a Try again button. Without a key, the user sees "The assistant is unavailable right now."
 
 **Results:** 14 of 15 test questions passed, no answer said a food is safe to eat, and all three error cases passed (see Results above). One rule was added after question 6 failed in an earlier run. The saved example above is the demo backup.
 

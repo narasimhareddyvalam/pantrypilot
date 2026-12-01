@@ -46,7 +46,7 @@ LABEL_WORDS = {
 MONTHS =["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 # The two messages the team agreed on for when the assistant can't answer.
-NOT_SET_UP = "The assistant isn't set up on this computer yet."
+NOT_SET_UP = "The assistant is unavailable right now."
 NOT_AVAILABLE = "The assistant isn't available right now. Please try again."
 
 # The rules Gemini follows. The pantry list is sent separately as data, so

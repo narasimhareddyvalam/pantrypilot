@@ -82,7 +82,7 @@ def read_photo(file):
         if width * height > MAX_PIXELS:
             raise PantryError("That photo is too big to read. Please use a smaller photo.", 413, "too_large")
         if width > MAX_SIDE_RATIO * height or height > MAX_SIDE_RATIO * width:
-            raise PantryError("Please use a normal photo of the label, not a long, thin picture.")
+            raise PantryError("Please use a regular photo of the label.")
         picture.load()
     except Image.DecompressionBombError:
         # A picture with a huge number of pixels could use up all the memory.
@@ -177,7 +177,7 @@ def read_label(picture):
     # Step 3: BERT decides the label type of each date line, and the expiry
     # date is chosen over a production date (see choose_date_line). BERT's
     # "other" means no label word goes with the date, so the page gets null,
-    # which it shows as "No label, or not sure".
+    # which it shows as "Not sure".
     date_line, label_type, sure, clear = choose_date_line(date_lines)
     if label_type == "other":
         label_type = None
@@ -190,7 +190,7 @@ def read_label(picture):
     # a date that can mean more than one day, a date found only by the
     # whole-photo backup, a label type BERT isn't sure about, or different
     # dates that the label words don't settle. (A label type of null is not a
-    # guess: the page shows "No label, or not sure".)
+    # guess: the page shows "Not sure".)
     requires_review = (
         date is None
         or unsure
