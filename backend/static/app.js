@@ -124,9 +124,9 @@ function showToast(text) {
 // Tabs
 // ---------------------------------------------------------------------------
 
-const TAB_NAMES = ["scan", "pantry", "assistant"];
+const TAB_NAMES = ["home", "scan", "pantry", "assistant"];
 
-// Show one tab's view, hide the other two, and mark which tab is active.
+// Show one tab's view, hide the others, and mark which tab is active.
 function showTab(name) {
   for (const tabName of TAB_NAMES) {
     const isActive = tabName === name;
@@ -142,6 +142,9 @@ function showTab(name) {
   // The pantry may have changed on another tab, so it is loaded fresh every time.
   if (name === "pantry") {
     refreshPantry();
+  }
+  if (name === "home") {
+    refreshHome();
   }
 }
 
@@ -715,6 +718,109 @@ function showVaeSamples(samples) {
 }
 
 // ---------------------------------------------------------------------------
+// Home tab
+// ---------------------------------------------------------------------------
+
+// How many items show under "Soonest dates".
+const HOME_ITEMS = 3;
+
+// One of these shows under "Label tip", a different one on each visit.
+const LABEL_TIPS = [
+  "Best before is about quality, not safety.",
+  "Use by is the last day the maker says to use the food.",
+  "Sell by tells the store how long to keep the product on the shelf.",
+  "A made on date is the day the food was made, not when it runs out.",
+];
+
+// "Good morning", "Good afternoon" or "Good evening", from the phone's clock.
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) {
+    return "Good morning";
+  }
+  if (hour < 18) {
+    return "Good afternoon";
+  }
+  return "Good evening";
+}
+
+// Draw the Home tab from the pantry list.
+function renderHome(items) {
+  $("home-title").textContent = greeting();
+
+  // Step 1: Count the items that need using soon or are past their date,
+  // with the same rules as the Pantry tab (made on dates don't count).
+  let past = 0;
+  let soon = 0;
+  const dated = [];
+  for (const item of sortItems(items)) {
+    const days = daysFromToday(item.date);
+    if (days === null || !countsAsDue(item)) {
+      continue;
+    }
+    dated.push(item);
+    if (days < 0) {
+      past = past + 1;
+    } else if (days <= SOON_DAYS) {
+      soon = soon + 1;
+    }
+  }
+
+  const counts = $("home-counts");
+  counts.textContent = "";
+  if (items.length > 0) {
+    if (soon === 1) {
+      counts.appendChild(makeElement("p", "home-count", "1 item needs using soon."));
+    } else if (soon > 1) {
+      counts.appendChild(makeElement("p", "home-count", soon + " items need using soon."));
+    }
+    if (past === 1) {
+      counts.appendChild(makeElement("p", "home-count home-count-past", "1 item is past its date."));
+    } else if (past > 1) {
+      counts.appendChild(makeElement("p", "home-count home-count-past", past + " items are past their date."));
+    }
+    if (soon === 0 && past === 0) {
+      counts.appendChild(makeElement("p", "home-count", "Nothing needs using soon."));
+    }
+  }
+
+  // Step 2: Show the items with the soonest dates.
+  const list = $("home-list");
+  list.textContent = "";
+  for (const item of dated.slice(0, HOME_ITEMS)) {
+    const row = makeElement("li", "home-row", "");
+    row.appendChild(makeElement("span", "home-name", item.productName));
+    const days = daysFromToday(item.date);
+    const when = makeElement("span", "item-when", describeDays(days));
+    if (days < 0) {
+      when.classList.add("is-past");
+    } else if (days <= SOON_DAYS) {
+      when.classList.add("is-soon");
+    }
+    row.appendChild(when);
+    list.appendChild(row);
+  }
+  $("home-empty").hidden = items.length > 0;
+  $("home-see-all").hidden = items.length === 0;
+
+  // Step 3: A label tip, picked at random.
+  $("home-tip-text").textContent = LABEL_TIPS[Math.floor(Math.random() * LABEL_TIPS.length)];
+}
+
+// Load the pantry and draw the Home tab, or show what went wrong.
+async function refreshHome() {
+  $("home-error").hidden = true;
+  try {
+    const items = await loadPantry();
+    renderHome(items);
+  } catch (error) {
+    $("home-title").textContent = greeting();
+    $("home-error-text").textContent = error.message;
+    $("home-error").hidden = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Pantry tab
 // ---------------------------------------------------------------------------
 
@@ -1211,7 +1317,21 @@ function setUpPage() {
   $("sample-badge-pantry").hidden = !USE_SAMPLE_PANTRY;
   $("sample-badge-assistant").hidden = !USE_SAMPLE_ASSISTANT;
 
-  showTab("scan");
+  // Home tab
+  // "Scan a package" opens the camera right away (a file picker on a laptop). The photo
+  // then shows on the Scan tab. It must happen in the same tap, or the phone won't open it.
+  $("home-scan").addEventListener("click", function () {
+    showTab("scan");
+    $("photo-take").click();
+  });
+  $("home-ask").addEventListener("click", function () {
+    showTab("assistant");
+  });
+  $("home-see-all").addEventListener("click", function () {
+    showTab("pantry");
+  });
+
+  showTab("home");
 
   // The VAE examples load in the background, so the page doesn't wait for them.
   loadVaeSamples();
