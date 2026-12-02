@@ -30,8 +30,32 @@
   </header>
 
   <main class="app-main">
+    <!-- ================= Home tab ================= -->
+    <section id="view-home" class="view" aria-labelledby="home-title">
+      <h1 id="home-title">Welcome</h1>
+      <div id="home-counts" class="home-counts"></div>
+      <div id="home-error" class="notice notice-error" role="alert" hidden>
+        <p id="home-error-text"></p>
+      </div>
+
+      <h2 class="home-heading">Soonest dates</h2>
+      <ul id="home-list" class="home-list"></ul>
+      <p id="home-empty" class="lead" hidden>Your pantry is empty. Scan a package to add your first item.</p>
+      <button id="home-see-all" class="button button-quiet" type="button">See all in Pantry</button>
+
+      <div class="home-actions">
+        <button id="home-scan" class="button button-primary" type="button">Scan a package</button>
+        <button id="home-ask" class="button button-secondary" type="button">Ask the assistant</button>
+      </div>
+
+      <div class="home-tip">
+        <h2 class="home-heading">Label tip</h2>
+        <p id="home-tip-text"></p>
+      </div>
+    </section>
+
     <!-- ================= Scan tab ================= -->
-    <section id="view-scan" class="view" aria-labelledby="scan-title">
+    <section id="view-scan" class="view" aria-labelledby="scan-title" hidden>
       <h1 id="scan-title">Scan a package</h1>
       <p class="lead">Take a photo of the printed date. You'll review it before saving.</p>
 
@@ -190,6 +214,10 @@
   </dialog>
 
   <nav class="tab-bar" aria-label="Sections">
+    <button id="tab-home" class="tab" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>Home</span>
+    </button>
     <button id="tab-scan" class="tab" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span>Scan</span>
