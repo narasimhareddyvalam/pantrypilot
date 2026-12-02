@@ -11,7 +11,7 @@ photos and no setting was chosen with them. For each photo it checks:
   - on photos that print two or more different dates, whether the app filled
     in the latest one: an expiry date always comes after a production date
 
-Run from the project folder (needs the ExpDate photos, see models/cnn/README.md):
+Run from the project folder (needs the ExpDate photos, see the README):
     backend/.venv/bin/python backend/measure_scans.py
 """
 
