@@ -3,7 +3,7 @@
 Sends each question to POST /assistant with the same pantry list, marks each
 answer pass or fail with simple word checks, and then tests what the user
 sees when Gemini can't be reached or there is no key. Prints the results
-for the README and saves every answer to results.txt.
+and saves every answer to results.txt.
 
 Run from the project folder (it needs GEMINI_API_KEY in backend/.env):
   backend/.venv/bin/python models/llm/run_questions.py
@@ -150,7 +150,7 @@ if __name__ == "__main__":
     lines.append("Asking again after Gemini is back -> real answer: " + pass_or_fail(back_ok))
     lines.append("No key -> setup message: " + pass_or_fail(no_key_ok))
 
-    # Step 3: Print the numbers for the README and save every answer.
+    # Step 3: Print the numbers and save every answer.
     print()
     print("Model: " + MODEL + ", run on " + str(today))
     print("Questions passed: " + str(passed) + " of " + str(len(QUESTIONS)))

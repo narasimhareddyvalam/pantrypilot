@@ -1,10 +1,10 @@
 PantryPilot run guide
 =====================
-Started Nov 26, 2026. It will be finished in PP-06.
 
 What you need
 - Python 3.12. Check with: python3.12 --version (Windows: py -3.12 --version).
   If that doesn't work, install Python 3.12 from https://www.python.org/downloads/
+- Optional: a free Google Gemini API key, for the Assistant tab
 - Optional: a phone on the same Wi-Fi as this computer
 
 
@@ -21,17 +21,14 @@ What you need
 
    Mac or Linux:
      python3.12 -m venv .venv
-     (or, if you use uv: uv venv -p 3.12 --seed .venv)
      .venv/bin/pip install -r requirements.txt
 
    Windows:
      py -3.12 -m venv .venv
      .venv\Scripts\pip install -r requirements.txt
 
-   This downloads about 0.5 GB (more on Linux) and needs about 2 GB of disk
-   space, mostly TensorFlow for the scanner, so it can take a few minutes.
-   Set up before? After pulling, run the install line again, because the
-   scanner needs TensorFlow, RapidOCR and KerasHub.
+   This downloads about 0.5 GB and needs about 2 GB of disk space, mostly
+   TensorFlow for the scanner, so it can take a few minutes.
 
 
 3. Make your settings file
@@ -39,8 +36,12 @@ What you need
    Mac or Linux:  cp .env.example .env
    Windows:       copy .env.example .env
 
-   The defaults work. If the app says port 5001 is in use, change PORT in .env,
-   for example to PORT=5002.
+   For the Assistant tab, get a free key at https://aistudio.google.com/apikey
+   and put it in .env:
+     GEMINI_API_KEY=your-key
+   Without a key, everything else works, and the Assistant says it is unavailable.
+
+   If the app says port 5001 is in use, change PORT in .env, for example PORT=5002.
 
 
 4. Start the app
@@ -48,32 +49,43 @@ What you need
    Mac or Linux:  .venv/bin/python app.py
    Windows:       .venv\Scripts\python app.py
 
-   It first loads the scanner's models (a few seconds), then prints two
-   addresses, for example:
+   It loads the models (a few seconds), then prints two addresses, for example:
      On this laptop: http://localhost:5001
      On your phone (same Wi-Fi): http://192.168.1.20:5001
 
    If the computer asks whether Python may accept incoming network connections,
    choose Allow. The phone needs that to reach the app.
 
+   The first start makes the database file backend/pantry.db. It starts empty.
+
 
 5. Use it
 
-   - Open the first address in a browser on this computer, or the second one on
-     your phone. The phone must be on the same Wi-Fi as this computer.
-   - If the phone can't open it, some Wi-Fi networks (for example on campus)
-     block phones from reaching laptops. Turn on your phone's hotspot, connect
-     this computer to it, start the app again, and use the new address it prints.
-   - The Pantry and Assistant tabs use sample data until the pantry and
-     assistant APIs are ready.
-   - To try the other scan results, add one of these to the end of the address:
+   - Open the first address on this computer, or the second one on your phone.
+     The phone must be on the same Wi-Fi as this computer.
+   - The app opens on Home. Tap "Scan a package" to take a photo. The app fills
+     in the date and the label type. Review them and tap "Save to pantry".
+   - If the phone can't open the address, some Wi-Fi networks (for example on
+     campus) block phones from reaching laptops. Turn on your phone's hotspot,
+     connect this computer to it, start the app again, and use the new address.
+   - To see the other example scan results, add one of these to the address:
        /?sample=ambiguous     a date that could be read two ways
        /?sample=unreadable    a photo where nothing could be read
-       /?assistant=offline    the assistant is down, then comes back on Try again
    - Add to Home Screen: on iPhone it opens full screen like an app. On Android
-     it opens in a Chrome tab. Add the icon again if this computer's address changes.
+     it opens in a Chrome tab. Add it again if this computer's address changes.
 
 
-6. Stop the app
+6. See the saved items in the database
+
+   Mac or Linux (from the backend folder):
+     sqlite3 -header -column pantry.db "select * from items;"
+
+   Windows: open backend\pantry.db with DB Browser for SQLite (sqlitebrowser.org).
+
+
+7. Stop the app
 
    Press Ctrl+C in the terminal.
+
+
+Training and testing the models again is optional. The steps are in README.md.

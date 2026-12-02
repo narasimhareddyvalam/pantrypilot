@@ -10,7 +10,7 @@ __pycache__/
 *.db
 data/
 
-# Model weights stay out of Git (see models/cnn/README.md and models/bert/README.md).
+# Model weights stay out of Git.
 # The exceptions are the small models the app needs: the date CNN (6 MB) and
 # the label-type BERT (18 MB) that read labels, and the VAE decoder (2 MB)
 # that makes the example dates on the Scan tab.
