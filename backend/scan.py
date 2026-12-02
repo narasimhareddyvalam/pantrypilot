@@ -15,7 +15,7 @@ import sys
 from flask import Blueprint, jsonify, request
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from dates import parse_date
+from dates import guess_date, parse_date
 from errors import PantryError
 
 # The shared examples live in shared/fixtures, one folder up from backend/.
@@ -175,12 +175,16 @@ def read_label(picture):
         return {"rawText": "", "labelType": None, "date": None, "requiresReview": True}
 
     # Step 3: BERT decides the label type of each date line, and the expiry
-    # date is chosen over a production date (see choose_date_line). BERT's
-    # "other" means no label word goes with the date, so the page gets null,
-    # which it shows as "Not sure".
+    # date is chosen over a production date (see choose_date_line).
     date_line, label_type, sure, clear = choose_date_line(date_lines)
+
+    # When no label word goes with the date (BERT says "other"), the form still
+    # gets a label: "Use by / Expires", the safest guess, because it treats the
+    # date as the last day to use the food. The user reviews it before saving.
+    label_guessed = False
     if label_type == "other":
-        label_type = None
+        label_type = "expiration"
+        label_guessed = True
 
     # Step 4: Turn the date text into YYYY-MM-DD. It is unsure when it can
     # mean more than one day, or when only the month and year are printed.
@@ -189,15 +193,20 @@ def read_label(picture):
     # Step 5: Ask the user to check whenever something is uncertain: no date,
     # a date that can mean more than one day, a date found only by the
     # whole-photo backup, a label type BERT isn't sure about, or different
-    # dates that the label words don't settle. (A label type of null is not a
-    # guess: the page shows "Not sure".)
+    # dates that the label words don't settle, or a label type that was guessed.
     requires_review = (
         date is None
         or unsure
         or how == "whole photo"
         or sure < SURE_ENOUGH
         or not clear
+        or label_guessed
     )
+
+    # Step 6: If the date text could mean more than one day, the form still gets
+    # the most likely date, so the user only has to check it, not type it in.
+    if date is None:
+        date = guess_date(date_line)
     return {"rawText": date_line, "labelType": label_type, "date": date, "requiresReview": requires_review}
 
 

@@ -8,6 +8,7 @@ are not trusted either, because OCR often drops a digit; the user types them in.
 """
 
 import calendar
+import datetime
 import re
 
 # -------------------------------------------------------------------
@@ -30,6 +31,9 @@ MONTHNAME_YEAR = MONTH + SEP + r"(\d{4})\b"                                 # MA
 THREE_NUMBERS = r"(\d{1,4})" + SEP + r"(\d{1,2})" + SEP + r"(\d{1,4})"     # 2025.01.28, 28/01/25, 22 /09 /2021
 MONTH_YEAR = r"(\d{1,2})" + SEP + r"(\d{4})"                              # 05/2027
 YEAR_MONTH = r"(\d{4})" + SEP + r"(\d{1,2})"                              # 2027.05
+# Month and day with no year, like JUN 12 or 12 JUN. Only guess_date uses these.
+MONTHNAME_DAY = MONTH + SEP + r"(\d{1,2})\b"                               # JUN 12
+DAY_MONTHNAME = r"\b(\d{1,2})" + SEP + MONTH                                # 12 JUN
 
 
 # -------------------------------------------------------------------
@@ -156,6 +160,19 @@ def read_first_date(text):
 # -------------------------------------------------------------------
 # 3. PARSE A DATE
 # -------------------------------------------------------------------
+def clean_text(text):
+    """Get date text ready to read: capital letters, spaces, no clock times."""
+    # Use capital letters, and put a space between digits and letters, so
+    # "27may27" reads as "27 MAY 27". (\1 and \2 put back the digit and the
+    # letter that were found, with a space between them.)
+    text = text.upper()
+    text = re.sub(r"(\d)([A-Z])", r"\1 \2", text)
+    text = re.sub(r"([A-Z])(\d)", r"\1 \2", text)
+    # Clock times like 13:47 are not part of the date. They become a word, so
+    # no date shape can take the hour or the minutes as a day, month or year.
+    text = re.sub(r"\d{2}:\d{2}", " TIME ", text)
+    return text
+
 def parse_date(text):
     """Return (date as YYYY-MM-DD or None, unsure) for the date in the text.
 
@@ -164,15 +181,8 @@ def parse_date(text):
     dates, or when only the month and year are printed. Then the app asks the
     user to check it.
     """
-    # Step 1: Use capital letters, and put a space between digits and letters,
-    # so "27may27" reads as "27 MAY 27". (\1 and \2 put back the digit and the
-    # letter that were found, with a space between them.)
-    text = text.upper()
-    text = re.sub(r"(\d)([A-Z])", r"\1 \2", text)
-    text = re.sub(r"([A-Z])(\d)", r"\1 \2", text)
-    # Clock times like 13:47 are not part of the date. They become a word, so
-    # no date shape can take the hour or the minutes as a day, month or year.
-    text = re.sub(r"\d{2}:\d{2}", " TIME ", text)
+    # Step 1: Clean up the text (capital letters, spaces, clock times).
+    text = clean_text(text)
 
     # Step 2: Read one date on the line.
     date, unsure, used = read_first_date(text)
@@ -189,3 +199,67 @@ def parse_date(text):
     if second_used != "" and (second_date is None or second_date != date):
         return None, True
     return date, unsure
+
+
+# -------------------------------------------------------------------
+# 4. GUESS A DATE
+# -------------------------------------------------------------------
+def guess_date(text):
+    """Pick one likely date from a line that parse_date isn't sure about.
+
+    The scan fills the form with this guess, and the app still asks the user to
+    review it. Returns a YYYY-MM-DD date, or None when the line holds no date.
+    """
+    text = clean_text(text)
+    possible = []
+
+    # Step 1: A date with a month name or a month and year (read_first_date).
+    date, unsure, used = read_first_date(text)
+    if date is not None:
+        possible.append(date)
+
+    # Step 2: Every way the three-number dates on the line could be read.
+    # A 1-digit day or month gets a 0 in front, so 5/27/2027 reads as 05/27/2027.
+    for found in re.finditer(THREE_NUMBERS, text):
+        parts = []
+        for part in [found.group(1), found.group(2), found.group(3)]:
+            if len(part) == 1:
+                part = "0" + part
+            parts.append(part)
+        for year, month, day in readings_of_three_numbers(parts[0], parts[1], parts[2]):
+            possible.append(as_text(year, month, day))
+
+    # Step 3: A month and day with no year, like "BEST BY JUN 12", means the next
+    # time that day comes: this year if it hasn't passed yet, otherwise next year.
+    if len(possible) == 0:
+        found = re.search(MONTHNAME_DAY, text)
+        if found:
+            month = MONTH_NAMES[found.group(1)[:3]]
+            day = int(found.group(2))
+        else:
+            found = re.search(DAY_MONTHNAME, text)
+            if found:
+                day = int(found.group(1))
+                month = MONTH_NAMES[found.group(2)[:3]]
+        if found:
+            today = datetime.date.today()
+            year = today.year
+            if real_date(year, month, day) and as_text(year, month, day) < today.isoformat():
+                year = year + 1
+            if real_date(year, month, day):
+                possible.append(as_text(year, month, day))
+
+    if len(possible) == 0:
+        return None
+
+    # Step 4: An expiry date is usually still to come, so the soonest date from
+    # today on is picked. If every date has passed, the latest one is picked.
+    # (Dates written as YYYY-MM-DD text sort in date order.)
+    today = datetime.date.today().isoformat()
+    coming = []
+    for date in possible:
+        if date >= today:
+            coming.append(date)
+    if len(coming) > 0:
+        return min(coming)
+    return max(possible)
