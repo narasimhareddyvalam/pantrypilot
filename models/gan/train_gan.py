@@ -135,7 +135,18 @@ def train_all_epochs(generator, discriminator, crops):
         history["g_loss"].append(float(g_loss))
         print(f"Epoch {epoch}/{EPOCHS} - Discriminator Loss: {d_loss:.4f}, Generator Loss: {g_loss:.4f}")
     return history
-    
+
+def generate_samples(generator):
+    """Generate and save synthetic date crop images."""
+    os.makedirs(SAMPLES_DIR, exist_ok=True)
+    noise = tf.random.normal((NUMBER_OF_SAMPLES, LATENT_SIZE))
+    generated_images = generator(noise)
+
+    for i in range(NUMBER_OF_SAMPLES):
+        img_array = (generated_images[i].numpy() * 255).astype(np.uint8).squeeze()
+        img = Image.fromarray(img_array, mode='L')
+        img.save(os.path.join(SAMPLES_DIR, f"sample_{i:03d}.png"))
+
 if __name__ == "__main__":
     keras.utils.set_random_seed(SEED)
 
@@ -156,4 +167,5 @@ if __name__ == "__main__":
         json.dump(history, f, indent=4)
     generator.save(GENERATOR_FILE)
     print(f"Generator saved to {GENERATOR_FILE}")
+    generate_samples(generator)
     print("Training completed.")
