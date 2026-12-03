@@ -1,5 +1,4 @@
 import json
-import numbers
 import os
 
 import keras
@@ -20,7 +19,7 @@ GENERATOR_FILE = os.path.join(GAN_DIR, "gan_generator.keras")
 GRID_FILE = os.path.join(GAN_DIR, "sample_grid.png")
 SETTINGS_FILE = os.path.join(GAN_DIR, "run_settings.json")
 
-SEED = 0                 # same seed, same results on the same computer
+SEED = 0                 # improve reproducibility
 LATENT_SIZE = 32         # how many hidden numbers describe one picture
 EPOCHS = 100             # rounds over all the training crops, set before training
 BATCH_SIZE = 32
