@@ -52,6 +52,18 @@ def build_generator():
     picture = layers.Conv2D(1, 3, padding="same", activation="sigmoid")(x)
     return keras.Model(noise, picture)
 
+def build_discriminator():
+    """Input a 32 x 128 picture, output a single number: the probability that the picture is real."""
+    picture = keras.Input(shape=(32, 128, 1))
+    x = layers.Conv2D(32, 3, strides=2, padding="same")(picture)
+    x = layers.LeakyReLU(negative_slope=0.2)(x)
+    x = layers.Conv2D(64, 3, strides=2, padding="same")(x)
+    x = layers.LeakyReLU(negative_slope=0.2)(x)
+    x = layers.Flatten()(x)
+    probability = layers.Dense(1, activation="sigmoid")(x)
+    return keras.Model(picture, probability)
+
+
 
 if __name__ == "__main__":
     crops = load_crops(TRAIN_CROPS_DIR)
@@ -64,3 +76,12 @@ if __name__ == "__main__":
     noise = tf.random.normal((1, LATENT_SIZE))
     generated_image = generator(noise)
     print(f"Generator output shape: {generated_image.shape}.")
+
+    discriminator = build_discriminator()
+    discriminator.summary()
+
+    real_score = discriminator(crops[:1])
+    fake_score = discriminator(generated_image)
+
+    print(f"Real image score: {real_score.numpy()}")
+    print(f"Fake image score: {fake_score.numpy()}")
