@@ -161,6 +161,35 @@ def generate_sample_grid():
     grid_image.save(GRID_FILE)
     print(f"Sample grid saved to {GRID_FILE}")
 
+def save_run_settings(crops):
+    """Save the GAN experiment settings for reproducibility."""
+    settings = {
+        "SEED": SEED,
+        "LATENT_SIZE": LATENT_SIZE,
+        "EPOCHS": EPOCHS,
+        "BATCH_SIZE": BATCH_SIZE,
+        "LEARNING_RATE": LEARNING_RATE,
+        "MODEL": "GAN",
+        "BETA_1": 0.5,
+        "BETA_2": 0.999,
+        "TRAINING_CROPS": len(crops),
+        "TENSORFLOW_VERSION": tf.__version__,
+        "KERAS_VERSION": keras.__version__,
+        "NUMBER_OF_SAMPLES": NUMBER_OF_SAMPLES,
+        "GRID_COLUMNS": GRID_COLUMNS,
+        "GRID_ROWS": GRID_ROWS,
+        "CROPS_SHAPE": crops.shape,
+        "CROPS_MIN_MAX_MEAN_STD": {
+            "min": float(crops.min()),
+            "max": float(crops.max()),
+            "mean": float(crops.mean()),
+            "std": float(crops.std())
+        }
+    }
+    with open(SETTINGS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(settings, f, indent=4)
+    print(f"Run settings saved to {SETTINGS_FILE}")
+
 if __name__ == "__main__":
     keras.utils.set_random_seed(SEED)
 
@@ -183,4 +212,5 @@ if __name__ == "__main__":
     print(f"Generator saved to {GENERATOR_FILE}")
     generate_samples(generator)
     generate_sample_grid()
+    save_run_settings(crops)
     print("Training completed.")
