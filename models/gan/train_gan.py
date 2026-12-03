@@ -1,4 +1,5 @@
 import json
+import numbers
 import os
 
 import keras
@@ -41,10 +42,25 @@ def load_crops(folder):
                 crops.append(np.array(picture.convert("L"), dtype="float32") / 255.0)
     return np.expand_dims(np.array(crops), -1)
 
+def build_generator():
+    """Hidden numbers in, a 32 x 128 picture out, with pixels from 0 to 1."""
+    noise = keras.Input(shape=(LATENT_SIZE,))
+    x = layers.Dense(8 * 32 * 64, activation="relu")(noise)
+    x = layers.Reshape((8, 32, 64))(x)
+    x = layers.Conv2DTranspose(64, 3, strides=2, padding="same", activation="relu")(x)  # 16 x 64
+    x = layers.Conv2DTranspose(32, 3, strides=2, padding="same", activation="relu")(x)  # 32 x 128
+    picture = layers.Conv2D(1, 3, padding="same", activation="sigmoid")(x)
+    return keras.Model(noise, picture)
+
+
 if __name__ == "__main__":
     crops = load_crops(TRAIN_CROPS_DIR)
     print(f"Loaded {len(crops)} training crops from {TRAIN_CROPS_DIR}.")
     print(f"Shape of crops: {crops.shape}.")
     print(f"Min and max pixel values: {crops.min()} and {crops.max()}.")
     print(f"Mean and standard deviation of pixel values: {crops.mean()} and {crops.std()}.")
-    
+    generator = build_generator()
+    generator.summary()
+    noise = tf.random.normal((1, LATENT_SIZE))
+    generated_image = generator(noise)
+    print(f"Generator output shape: {generated_image.shape}.")
