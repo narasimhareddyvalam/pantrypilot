@@ -147,6 +147,20 @@ def generate_samples(generator):
         img = Image.fromarray(img_array, mode='L')
         img.save(os.path.join(SAMPLES_DIR, f"sample_{i:03d}.png"))
 
+def generate_sample_grid():
+    """Create a grid of generated date crop images."""
+
+    grid_image = Image.new('L', (128 * GRID_COLUMNS, 32 * GRID_ROWS))
+
+    for i in range(GRID_ROWS):
+        for j in range(GRID_COLUMNS):
+            idx = i * GRID_COLUMNS + j
+            with Image.open(os.path.join(SAMPLES_DIR, f"sample_{idx:03d}.png")) as img:
+              grid_image.paste(img, (j * 128, i * 32))
+
+    grid_image.save(GRID_FILE)
+    print(f"Sample grid saved to {GRID_FILE}")
+
 if __name__ == "__main__":
     keras.utils.set_random_seed(SEED)
 
@@ -168,4 +182,5 @@ if __name__ == "__main__":
     generator.save(GENERATOR_FILE)
     print(f"Generator saved to {GENERATOR_FILE}")
     generate_samples(generator)
+    generate_sample_grid()
     print("Training completed.")
