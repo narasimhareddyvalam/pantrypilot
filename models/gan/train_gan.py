@@ -63,6 +63,15 @@ def build_discriminator():
     probability = layers.Dense(1, activation="sigmoid")(x)
     return keras.Model(picture, probability)
 
+cross_entropy = keras.losses.BinaryCrossentropy(from_logits=False)
+
+def discriminator_loss(real_output, fake_output):
+    real_loss = cross_entropy(tf.ones_like(real_output), real_output)
+    fake_loss = cross_entropy(tf.zeros_like(fake_output), fake_output)
+    return real_loss + fake_loss
+
+def generator_loss(fake_output):
+    return cross_entropy(tf.ones_like(fake_output), fake_output)
 
 
 if __name__ == "__main__":
@@ -85,3 +94,9 @@ if __name__ == "__main__":
 
     print(f"Real image score: {real_score.numpy()}")
     print(f"Fake image score: {fake_score.numpy()}")
+
+    d_loss = discriminator_loss(real_score, fake_score)
+    g_loss = generator_loss(fake_score)
+
+    print(f"Discriminator loss: {d_loss.numpy()}")
+    print(f"Generator loss: {g_loss.numpy()}")
