@@ -99,6 +99,18 @@ def train_discriminator(generator, discriminator, real_images):
     discriminator_optimizer.apply_gradients(zip(gradients, discriminator.trainable_variables))
     return loss
 
+def train_generator(generator, discriminator, batch_size):
+    """Train the generator to fool the discriminator."""
+    noise = tf.random.normal((batch_size, LATENT_SIZE))
+
+    with tf.GradientTape() as tape:
+        fake_images = generator(noise)
+        fake_output = discriminator(fake_images)
+        loss = generator_loss(fake_output)
+
+    gradients = tape.gradient(loss, generator.trainable_variables)
+    generator_optimizer.apply_gradients(zip(gradients, generator.trainable_variables))
+    return loss
 
 if __name__ == "__main__":
     crops = load_crops(TRAIN_CROPS_DIR)
@@ -150,3 +162,27 @@ if __name__ == "__main__":
     print(f"Discriminator training loss: {d_loss.numpy()}")
     print(f"Discriminator weights changed: {d_changed}")
     print(f"Generator weights changed: {g_changed}")
+
+    g_weights_before = generator.get_weights()
+    d_weights_before = discriminator.get_weights()
+
+    g_loss = train_generator(
+        generator, discriminator, BATCH_SIZE
+    )
+
+    g_weights_after = generator.get_weights()
+    d_weights_after = discriminator.get_weights()
+
+    g_changed = any(
+        not np.array_equal(a, b)
+        for a, b in zip(g_weights_before, g_weights_after)
+    )
+
+    d_changed = any(
+        not np.array_equal(a, b)
+        for a, b in zip(d_weights_before, d_weights_after)
+    )
+
+    print(f"Generator training loss: {g_loss.numpy()}")
+    print(f"Generator weights changed: {g_changed}")
+    print(f"Discriminator weights changed: {d_changed}")
