@@ -112,77 +112,45 @@ def train_generator(generator, discriminator, batch_size):
     generator_optimizer.apply_gradients(zip(gradients, generator.trainable_variables))
     return loss
 
+def train_gan(generator, discriminator, crops):
+    """Train the GAN for one epoch on the given crops."""
+    indices = np.random.permutation(len(crops))
+    crops = crops[indices]
+    d_losses = []
+    g_losses = []
+    for i in range(0, len(crops), BATCH_SIZE):
+        batch = crops[i:i + BATCH_SIZE]
+        d_loss = train_discriminator(generator, discriminator, batch)
+        g_loss = train_generator(generator, discriminator, len(batch))
+        d_losses.append(d_loss.numpy())
+        g_losses.append(g_loss.numpy())
+    return np.mean(d_losses), np.mean(g_losses)
+
+def train_all_epochs(generator, discriminator, crops):
+    """Train the GAN for the specified number of epochs."""
+    history = {"d_loss": [], "g_loss": []}
+    for epoch in range(1, EPOCHS + 1):
+        d_loss, g_loss = train_gan(generator, discriminator, crops)
+        history["d_loss"].append(float(d_loss))
+        history["g_loss"].append(float(g_loss))
+        print(f"Epoch {epoch}/{EPOCHS} - Discriminator Loss: {d_loss:.4f}, Generator Loss: {g_loss:.4f}")
+    return history
+    
 if __name__ == "__main__":
+    keras.utils.set_random_seed(SEED)
+
     crops = load_crops(TRAIN_CROPS_DIR)
     print(f"Loaded {len(crops)} training crops from {TRAIN_CROPS_DIR}.")
     print(f"Shape of crops: {crops.shape}.")
     print(f"Min and max pixel values: {crops.min()} and {crops.max()}.")
     print(f"Mean and standard deviation of pixel values: {crops.mean()} and {crops.std()}.")
+
     generator = build_generator()
     generator.summary()
-    noise = tf.random.normal((1, LATENT_SIZE))
-    generated_image = generator(noise)
-    print(f"Generator output shape: {generated_image.shape}.")
 
     discriminator = build_discriminator()
     discriminator.summary()
 
-    real_score = discriminator(crops[:1])
-    fake_score = discriminator(generated_image)
+    history = train_all_epochs(generator, discriminator, crops)
 
-    print(f"Real image score: {real_score.numpy()}")
-    print(f"Fake image score: {fake_score.numpy()}")
-
-    d_loss = discriminator_loss(real_score, fake_score)
-    g_loss = generator_loss(fake_score)
-
-    print(f"Discriminator loss: {d_loss.numpy()}")
-    print(f"Generator loss: {g_loss.numpy()}")
-
-    d_weights_before = discriminator.get_weights()
-    g_weights_before = generator.get_weights()
-
-    d_loss = train_discriminator(
-        generator, discriminator, crops[:BATCH_SIZE]
-    )
-
-    d_weights_after = discriminator.get_weights()
-    g_weights_after = generator.get_weights()
-
-    d_changed = any(
-        not np.array_equal(a, b)
-        for a, b in zip(d_weights_before, d_weights_after)
-    )
-
-    g_changed = any(
-        not np.array_equal(a, b)
-        for a, b in zip(g_weights_before, g_weights_after)
-    )
-
-    print(f"Discriminator training loss: {d_loss.numpy()}")
-    print(f"Discriminator weights changed: {d_changed}")
-    print(f"Generator weights changed: {g_changed}")
-
-    g_weights_before = generator.get_weights()
-    d_weights_before = discriminator.get_weights()
-
-    g_loss = train_generator(
-        generator, discriminator, BATCH_SIZE
-    )
-
-    g_weights_after = generator.get_weights()
-    d_weights_after = discriminator.get_weights()
-
-    g_changed = any(
-        not np.array_equal(a, b)
-        for a, b in zip(g_weights_before, g_weights_after)
-    )
-
-    d_changed = any(
-        not np.array_equal(a, b)
-        for a, b in zip(d_weights_before, d_weights_after)
-    )
-
-    print(f"Generator training loss: {g_loss.numpy()}")
-    print(f"Generator weights changed: {g_changed}")
-    print(f"Discriminator weights changed: {d_changed}")
+    print("Training completed.")
