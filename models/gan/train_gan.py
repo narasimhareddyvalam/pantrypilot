@@ -73,6 +73,17 @@ def discriminator_loss(real_output, fake_output):
 def generator_loss(fake_output):
     return cross_entropy(tf.ones_like(fake_output), fake_output)
 
+generator_optimizer = keras.optimizers.Adam(
+    learning_rate=LEARNING_RATE,
+    beta_1=0.5,
+    beta_2=0.999
+)
+
+discriminator_optimizer = keras.optimizers.Adam(
+    learning_rate=LEARNING_RATE,
+    beta_1=0.5,
+    beta_2=0.999
+)
 
 if __name__ == "__main__":
     crops = load_crops(TRAIN_CROPS_DIR)
