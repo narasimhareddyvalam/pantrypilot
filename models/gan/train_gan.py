@@ -152,5 +152,6 @@ if __name__ == "__main__":
     discriminator.summary()
 
     history = train_all_epochs(generator, discriminator, crops)
-
+    generator.save(GENERATOR_FILE)
+    print(f"Generator saved to {GENERATOR_FILE}")
     print("Training completed.")
