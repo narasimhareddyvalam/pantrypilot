@@ -15,7 +15,7 @@ GAN_DIR = os.path.dirname(os.path.abspath(__file__))
 TRAIN_CROPS_DIR = os.path.join(GAN_DIR, "..","vae","data", "crops", "train")
 # The samples are kept in Git , so anyone can measure the same pictures.
 SAMPLES_DIR = os.path.join(GAN_DIR, "samples")
-
+HISTORY_FILE = os.path.join(GAN_DIR, "training_history.json")
 GENERATOR_FILE = os.path.join(GAN_DIR, "gan_generator.keras")
 GRID_FILE = os.path.join(GAN_DIR, "sample_grid.png")
 SETTINGS_FILE = os.path.join(GAN_DIR, "run_settings.json")
@@ -152,6 +152,8 @@ if __name__ == "__main__":
     discriminator.summary()
 
     history = train_all_epochs(generator, discriminator, crops)
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=4)
     generator.save(GENERATOR_FILE)
     print(f"Generator saved to {GENERATOR_FILE}")
     print("Training completed.")
