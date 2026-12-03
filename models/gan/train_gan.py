@@ -27,3 +27,24 @@ LEARNING_RATE = 0.0002
 NUMBER_OF_SAMPLES = 500  # new pictures to make for the measures
 GRID_COLUMNS = 4         # the sample grid is 4 pictures wide and 8 high
 GRID_ROWS = 8
+
+
+# -------------------------------------------------------------------
+# 1. HELPER FUNCTIONS
+# -------------------------------------------------------------------
+def load_crops(folder):
+    """Load every training crop as numbers from 0 to 1, shape (count, 32, 128, 1)."""
+    crops = []
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".png"):
+            with Image.open(os.path.join(folder, name)) as picture:
+                crops.append(np.array(picture.convert("L"), dtype="float32") / 255.0)
+    return np.expand_dims(np.array(crops), -1)
+
+if __name__ == "__main__":
+    crops = load_crops(TRAIN_CROPS_DIR)
+    print(f"Loaded {len(crops)} training crops from {TRAIN_CROPS_DIR}.")
+    print(f"Shape of crops: {crops.shape}.")
+    print(f"Min and max pixel values: {crops.min()} and {crops.max()}.")
+    print(f"Mean and standard deviation of pixel values: {crops.mean()} and {crops.std()}.")
+    
