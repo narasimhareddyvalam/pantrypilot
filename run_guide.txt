@@ -3,8 +3,7 @@ PantryPilot run guide
 
 What you need
 - Python 3.12. Check with: python3.12 --version (Windows: py -3.12 --version).
-  If that doesn't work, install Python 3.12 from https://www.python.org/downloads/
-- Optional: a free Google Gemini API key, for the Assistant tab
+- Google Gemini API Key 
 - Optional: a phone on the same Wi-Fi as this computer
 
 
