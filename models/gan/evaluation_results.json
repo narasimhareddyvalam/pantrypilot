@@ -1,0 +1,10 @@
+{
+  "model": "GAN",
+  "epochs": 100,
+  "training_crops": 743,
+  "evaluated_samples": 500,
+  "skipped_samples": 0,
+  "readability": 0.28,
+  "realism": 0.43,
+  "diversity": 0.282
+}
