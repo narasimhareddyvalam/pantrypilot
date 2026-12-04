@@ -1,0 +1,28 @@
+{
+    "SEED": 0,
+    "LATENT_SIZE": 32,
+    "EPOCHS": 100,
+    "BATCH_SIZE": 32,
+    "LEARNING_RATE": 0.0002,
+    "MODEL": "GAN",
+    "BETA_1": 0.5,
+    "BETA_2": 0.999,
+    "TRAINING_CROPS": 743,
+    "TENSORFLOW_VERSION": "2.22.0",
+    "KERAS_VERSION": "3.15.1",
+    "NUMBER_OF_SAMPLES": 500,
+    "GRID_COLUMNS": 4,
+    "GRID_ROWS": 8,
+    "CROPS_SHAPE": [
+        743,
+        32,
+        128,
+        1
+    ],
+    "CROPS_MIN_MAX_MEAN_STD": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.5871180295944214,
+        "std": 0.2606993019580841
+    }
+}
