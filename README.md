@@ -38,19 +38,22 @@ The user always reviews the details and saves. Dates printed sideways are usuall
 
 ## AI parts (course topics)
 
+All 4 course topic groups, using 5 models.
+
 | Topic | What we used | Where |
 |---|---|---|
 | Feedforward networks | CNN that finds the date line | Scan |
 | Transformer (encoder) | BERT (`bert_tiny_en_uncased`) that picks the label type | Scan |
 | LLM | Google Gemini (`gemini-3.5-flash-lite`) | Assistant |
-| Generative model | VAE that makes new date label pictures | Scan (example dates) |
+| Traditional generative AI | VAE that makes new date label pictures | Scan (example dates) |
+| Traditional generative AI | GAN that makes date pictures, compared with the VAE | experiment in `models/gan/` |
 
 ## Results
 
 **Whole scan**, on 402 package photos no model learned from (`backend/measure_scans.py`):
 
 - Right date filled in: 69% (279 photos). A date counts as right when it is printed on the package.
-- Right label type when BERT found a label word: 96% (267 of 279).
+- Right label type, on the photos with the right date: 96% (267 of 279).
 - 19 photos print two dates: the expiry date was filled in on 15.
 - About 0.3 seconds per scan on a MacBook with an M4 chip.
 
@@ -60,15 +63,16 @@ The user always reviews the details and saves. Dates printed sideways are usuall
 
 **Assistant**, 15 fixed questions run 3 times: 14 of 15 passed every time, and no answer said a food is safe. Gemini down, Try again and no key all show the right message.
 
-**VAE**, 500 new pictures against real date crops:
+**VAE and GAN**, 500 new pictures each, against real date crops:
 
 | Pictures | Readable | Realism | Variety |
 |---|---|---|---|
 | Real test crops | 0.98 | 0.36 | 0.288 |
 | Real training crops | 0.98 | 0.48 | 0.278 |
 | VAE | 0.56 | 0.43 | 0.117 |
+| GAN | 0.28 | 0.43 | 0.282 |
 
-About half the VAE pictures read as a date. The year is often clear, the month and day are blurry.
+The VAE's dates are clearer: about half read as a date, the year often clear, the month and day blurry. The GAN's pictures vary more, but much of that is noise.
 
 **Honest notes**
 
@@ -76,22 +80,39 @@ About half the VAE pictures read as a date. The year is often clear, the month a
 - 21 of the CNN's 120 test photos were also used in an early design trial.
 - The 402 photos were measured again while fixing a bug (Nov 27, the app picked the made-on date) and again after the autofill change (Dec 1).
 - For the assistant, one rule was added after a test question failed in an earlier run. Marks come from simple word checks, and all answers were read by us.
-- The VAE was trained once, with settings chosen before training.
+- The VAE and the GAN were each trained once, with settings chosen before training.
 - Printed dates are a guide, not proof that food is safe. PantryPilot is a list and information tool, not a food-safety system.
 
-## Run
+## Run on your computer
+
+You need Python 3.12 and a free Google Gemini API key for the Assistant tab. More tips are in [run_guide.txt](run_guide.txt).
+
+**Mac or Linux**
 
 ```bash
-cd backend
+git clone https://github.com/narasimhareddyvalam/pantrypilot.git
+cd pantrypilot/backend
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env      # then put your key in .env: GEMINI_API_KEY=your-key
 .venv/bin/python app.py
 ```
 
-- For the assistant, get a free key at https://aistudio.google.com/apikey and put it in `backend/.env` as `GEMINI_API_KEY=your-key`. Without it, everything else still works.
-- The app prints two addresses. Open the first on the laptop, the second on a phone on the same Wi-Fi.
-- Windows steps and tips are in [run_guide.txt](run_guide.txt).
+**Windows**
+
+```bat
+git clone https://github.com/narasimhareddyvalam/pantrypilot.git
+cd pantrypilot\backend
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+copy .env.example .env
+.venv\Scripts\python app.py
+```
+
+- The install is one time, takes a few minutes and needs about 2 GB.
+- Get a key at https://aistudio.google.com/apikey. Without it the app still runs, but the Assistant says it is unavailable.
+- The app prints two addresses. Open the first on the computer, the second on a phone on the same Wi-Fi.
+- Stop the app with Ctrl+C.
 
 **See the database:**
 
@@ -117,6 +138,9 @@ backend/.venv/bin/python models/llm/run_questions.py         # assistant test, n
 backend/.venv/bin/python models/vae/make_crops.py            # VAE date crops
 backend/.venv/bin/python models/vae/measure_samples.py models/vae/samples   # VAE scores
 backend/.venv/bin/python models/vae/train_vae.py             # train the VAE again, about 4 minutes
+backend/.venv/bin/python models/gan/train_gan.py             # train the GAN again, makes 500 samples
+backend/.venv/bin/python models/vae/measure_samples.py models/gan/samples   # GAN scores
+backend/.venv/bin/python models/gan/compare_samples.py       # GAN vs VAE table
 ```
 
 Training again rewrites the model files in the repo. On another computer the numbers can come out a little different.
@@ -143,15 +167,18 @@ A scan comes back as `{"rawText", "labelType", "date", "requiresReview"}`. Every
 | `models/bert/` | BERT: training lines, training, the trained model |
 | `models/llm/` | the assistant test and its saved answers |
 | `models/vae/` | VAE: date crops, scores, training, the decoder and 500 samples |
+| `models/gan/` | GAN: training, 500 samples, loss plot, GAN vs VAE comparison |
 | `shared/fixtures/` | example scan results |
 | `run_guide.txt` | step-by-step run instructions |
+| `docs/` | final slides, roadmap and technical design |
 
 ## Team
 
 | Person | Parts |
 |---|---|
-| Narasimha Reddy Valam | phone app (Home, Scan, Pantry, Assistant screens), scanner (OCR, CNN, BERT, date rules), pantry database, testing, release |
-| Sreeja Pulaparty | assistant with Gemini and its test, date crops and scores, VAE and VAE examples in the app, UI polish, phone testing |
+| Narasimha Reddy Valam | phone app (Home, Scan, Pantry, Assistant screens), scanner (OCR, CNN, BERT, date rules), scan API and pantry database, testing, code reviews, release, README, run guide, slides |
+| Sreeja Pulaparty | assistant with Gemini and its test, date crops and scores, VAE and VAE examples in the app, UI polish, phone testing, slides |
+| Yuhao Liu | GAN, new date pictures from it, GAN vs VAE comparison |
 
 ## Credits
 
@@ -160,6 +187,7 @@ A scan comes back as `{"rawText", "labelType", "date", "requiresReview"}`. Every
 - BERT (Devlin et al., 2019), `bert_tiny_en_uncased` weights (Turc et al., 2019), through [KerasHub](https://github.com/keras-team/keras-hub) (Apache-2.0).
 - Google Gemini API, used under the Gemini API Terms of Service.
 - VAE: Kingma, D. P., & Welling, M. (2014). Auto-Encoding Variational Bayes. The layer layout follows the [Keras VAE example](https://keras.io/examples/generative/vae/) (Apache-2.0).
+- GAN: Goodfellow, I., et al. (2014). Generative Adversarial Networks.
 - Fonts in `backend/static/fonts`: Atkinson Hyperlegible Next and Doto (SIL Open Font License).
 
 ## License
