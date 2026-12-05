@@ -1,7 +1,12 @@
-// Sample data for the phone page. The page uses it until the pantry API
-// and the assistant API are ready (see the switches at the top of app.js).
+// sample_data.js - fake pantry items and fake assistant answers for the phone page.
+// The page use these only when a switch at top of app.js (USE_SAMPLE_PANTRY or
+// USE_SAMPLE_ASSISTANT) is set to true. Now both are false, so real APIs are used.
+//
+// What we do in this file:
+//   Step 1: a few sample pantry items, in same shape the pantry API use
+//   Step 2: short sample answers about label words
 
-// A few pantry items, in the same shape the pantry API will use.
+// Step 1: a few sample pantry items, in same shape the pantry API use.
 const SAMPLE_PANTRY = [
   { id: 1, productName: "Rolled oats", labelType: "best_before", date: "2027-01-05" },
   { id: 2, productName: "Greek yogurt", labelType: "expiration", date: "2026-12-03" },
@@ -10,7 +15,7 @@ const SAMPLE_PANTRY = [
   { id: 5, productName: "Whole milk", labelType: "sell_by", date: "2026-11-30" },
 ];
 
-// Short answers about label words. They explain what the words mean and
+// Step 2: short sample answers about label words. They tell what the words mean and
 // never promise that food is safe to eat.
 const SAMPLE_ANSWERS = {
   best_before: "\"Best before\" is about quality. The maker says the food is at its best until that date. It isn't a safety date, so look at the food and follow the storage instructions on the package.",

@@ -1,68 +1,79 @@
 PantryPilot run guide
-=====================
 
-What you need
-- Python 3.12. Check with: python3.12 --version (Windows: py -3.12 --version)
-- Google Gemini API key, for the Assistant tab (free at https://aistudio.google.com/apikey)
-- Optional: a phone on the same Wi-Fi as this computer
+What you need:
+- Python 3.12
+- Gemini API key (free, get it from https://aistudio.google.com/apikey)
 
 
-1. Get the code
+1. Download the project
 
-     git clone https://github.com/narasimhareddyvalam/pantrypilot.git
-     cd pantrypilot/backend
+Clone with git:
 
-   From a ZIP file: unzip it, then open a terminal in its "backend" folder.
+  git clone https://github.com/narasimhareddyvalam/pantrypilot.git
 
-
-2. Install (one time, a few minutes, about 2 GB)
-
-   Mac or Linux:
-     python3.12 -m venv .venv
-     .venv/bin/pip install -r requirements.txt
-
-   Windows:
-     py -3.12 -m venv .venv
-     .venv\Scripts\pip install -r requirements.txt
+Or download ZIP from GitHub and unzip it.
 
 
-3. Add your Gemini key (one time)
+2. Go to backend folder
 
-   Mac or Linux:  cp .env.example .env
-   Windows:       copy .env.example .env
+  cd pantrypilot/backend
 
-   Open .env and set:  GEMINI_API_KEY=your-key
-   Without a key the app still runs, but the Assistant says it is unavailable.
+(If you used ZIP, folder name is pantrypilot-main, so do cd pantrypilot-main/backend)
 
 
-4. Start the app
+3. Make .venv folder and install packages
 
-   Mac or Linux:  .venv/bin/python app.py
-   Windows:       .venv\Scripts\python app.py
+Mac:
+  python3.12 -m venv .venv
+  .venv/bin/pip install -r requirements.txt
 
-   It prints two addresses, for example:
-     On this laptop: http://localhost:5001
-     On your phone (same Wi-Fi): http://192.168.1.20:5001
-   Open the first one on this computer, or the second one on your phone.
+Windows:
+  py -3.12 -m venv .venv
+  .venv\Scripts\pip install -r requirements.txt
+
+First line makes .venv folder, this is own Python folder only for this app.
+Second line installs all packages app needs (list is in requirements.txt):
+- flask: runs the web server
+- python-dotenv: reads the .env file
+- pillow: opens the photos
+- rapidocr and onnxruntime: reads text from the photo
+- tensorflow and keras-hub: runs the CNN, BERT and VAE models
+- google-genai: talks to Gemini for the Assistant
+
+You need to do this only one time. It takes few minutes.
+
+Already have these packages in your laptop? Still run above commands.
+App uses its own .venv folder, so it needs its own copy.
+If you did step 3 before (.venv folder is already there in backend), skip it.
 
 
-5. Stop the app
+4. Add Gemini key
 
-   Press Ctrl+C in the terminal.
+Mac:
+  cp .env.example .env
 
+Windows:
+  copy .env.example .env
 
-If something goes wrong
-- "Port 5001 is in use": set PORT=5002 in .env and start again.
-- The computer asks if Python may accept incoming connections: choose Allow.
-  The phone needs it to reach the app.
-- The phone can't open the address: some Wi-Fi networks (like on campus) block
-  this. Turn on your phone's hotspot, connect this computer to it, start the
-  app again, and use the new address.
+Open .env file and put your key after GEMINI_API_KEY=
+Like this: GEMINI_API_KEY=your-key
 
 
-See the saved items (optional)
-   Mac or Linux (from the backend folder):
-     sqlite3 -header -column pantry.db "select * from items;"
-   Windows: open backend\pantry.db with DB Browser for SQLite (sqlitebrowser.org).
+5. Run the app
 
-Training the models again is optional. The steps are in README.md.
+Mac:
+  .venv/bin/python app.py
+
+Windows:
+  .venv\Scripts\python app.py
+
+Terminal will show two links. Open first one (http://localhost:5001) in your browser.
+
+
+6. Open in phone
+
+Connect phone to same Wi-Fi as laptop.
+Then open second link from terminal in phone browser.
+
+
+To stop the app, press Ctrl+C in terminal.
