@@ -1,12 +1,28 @@
 <!doctype html>
+<!--
+  index.html - the one phone page of PantryPilot (Flask fills the url_for parts).
+
+  What we do in this file:
+    Step 1: head - page name, Add to Home Screen icon and colors, our style file
+    Step 2: header - app logo and name on top
+    Step 3: Home tab - counts, soonest dates, quick buttons and a label tip
+    Step 4: Scan tab - pick photo, preview, error box, review form to save
+    Step 5: Pantry tab - the saved items list, sorted by date
+    Step 6: Assistant tab - chat with the assistant about dates
+    Step 7: safety note and the Edit item popup
+    Step 8: bottom tab bar, toast message and icon templates
+    Step 9: load the scripts
+
+-->
 <html lang="en">
 <head>
+  <!-- Step 1: head - page name, Add to Home Screen icon and colors, our style file -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PantryPilot</title>
   <meta name="description" content="Scan the date on a food package, keep a pantry list, and ask what label dates mean.">
 
-  <!-- Add to Home Screen: the name, icon and colors the phone uses -->
+  <!-- 1.1: Add to Home Screen - name, icon and colors the phone use -->
   <meta name="theme-color" content="#fefae0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c1f15" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +32,12 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
 
-  <!-- Everything, including the fonts, comes from this app, so the page works on a Wi-Fi with no internet -->
+  <!-- 1.2: our style file. Everything, fonts also, come from our app, -->
+  <!-- so page still work on a Wi-Fi with no internet -->
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <!-- Step 2: header - app logo and name on top -->
   <header class="app-header">
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <rect x="7" y="3" width="18" height="5" rx="1.5" fill="currentColor"/>
@@ -30,36 +48,42 @@
   </header>
 
   <main class="app-main">
-    <!-- ================= Home tab ================= -->
+    <!-- Step 3: Home tab - counts, soonest dates, quick buttons and a label tip -->
+    <!-- Here we show how many items, the soonest dates, quick buttons and one label tip -->
     <section id="view-home" class="view" aria-labelledby="home-title">
       <h1 id="home-title">Welcome</h1>
+      <!-- 3.1: counts and error box -->
       <div id="home-counts" class="home-counts"></div>
       <div id="home-error" class="notice notice-error" role="alert" hidden>
         <p id="home-error-text"></p>
       </div>
 
+      <!-- 3.2: soonest dates -->
       <h2 class="home-heading">Soonest dates</h2>
       <ul id="home-list" class="home-list"></ul>
       <p id="home-empty" class="lead" hidden>Your pantry is empty. Scan a package to add your first item.</p>
       <button id="home-see-all" class="button button-quiet" type="button">See all in Pantry</button>
 
+      <!-- 3.3: quick buttons -->
       <div class="home-actions">
         <button id="home-scan" class="button button-primary" type="button">Scan a package</button>
         <button id="home-ask" class="button button-secondary" type="button">Ask the assistant</button>
       </div>
 
+      <!-- 3.4: label tip -->
       <div class="home-tip">
         <h2 class="home-heading">Label tip</h2>
         <p id="home-tip-text"></p>
       </div>
     </section>
 
-    <!-- ================= Scan tab ================= -->
+    <!-- Step 4: Scan tab - pick photo, preview, error box, review form to save -->
+    <!-- Here user take or pick a photo, we read the date, user check it and save -->
     <section id="view-scan" class="view" aria-labelledby="scan-title" hidden>
       <h1 id="scan-title">Scan a package</h1>
       <p class="lead">Take a photo of the printed date. You'll review it before saving.</p>
 
-      <!-- Start: pick a photo, or type the details in -->
+      <!-- 4.1: start - take or pick a photo, or type the details by hand -->
       <div id="scan-start" class="panel">
         <button id="take-photo-button" class="button button-primary" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -70,7 +94,8 @@
         <input id="photo-take" class="file-input" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="photo-choose" class="file-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
 
-        <!-- Examples: date pictures the VAE makes on the spot. app.js shows the card once the first pictures arrive. -->
+        <!-- 4.1.1: examples - date pictures VAE make on the spot. -->
+        <!-- app.js show this card when first ones come. -->
         <div id="vae-card" class="vae-card" hidden>
           <h2 class="vae-title">Example date formats</h2>
           <div id="vae-pictures" class="vae-pictures"></div>
@@ -78,7 +103,7 @@
         </div>
       </div>
 
-      <!-- Preview: the photo, then reading it -->
+      <!-- 4.2: preview - we show the photo, then read the date from it -->
       <div id="scan-preview" class="panel" hidden>
         <figure id="photo-frame" class="photo-frame">
           <img id="preview-image" alt="The photo you chose">
@@ -91,13 +116,13 @@
         <p id="scan-loading" class="status-line" role="status" hidden>Reading the date…</p>
       </div>
 
-      <!-- Error: what went wrong, and a way forward -->
+      <!-- 4.3: error - we say what went wrong, and give Try again button -->
       <div id="scan-error" class="notice notice-error" role="alert" hidden>
         <p id="scan-error-text"></p>
         <button id="scan-retry" class="button button-secondary" type="button">Try again</button>
       </div>
 
-      <!-- Review: check and fix what was read, then save -->
+      <!-- 4.4: review - user check and fix what we read, then save to pantry -->
       <form id="review-form" class="panel" novalidate hidden>
         <h2 id="review-title" class="review-title" tabindex="-1">Review details</h2>
         <img id="review-photo" class="review-photo" alt="Your photo of the package" hidden>
@@ -134,7 +159,8 @@
       </form>
     </section>
 
-    <!-- ================= Pantry tab ================= -->
+    <!-- Step 5: Pantry tab - the saved items list, sorted by date -->
+    <!-- Here we show all saved items sorted by date, plus error box and empty message -->
     <section id="view-pantry" class="view" aria-labelledby="pantry-title" hidden>
       <div class="view-heading">
         <h1 id="pantry-title" tabindex="-1">Your pantry</h1>
@@ -142,22 +168,26 @@
       </div>
       <p class="lead">Sorted by date, soonest first.</p>
 
+      <!-- 5.1: storage notice and error box -->
       <p id="storage-notice" class="notice notice-review" role="status" hidden>Your pantry won't be kept after you close this page.</p>
       <div id="pantry-error" class="notice notice-error" role="alert" hidden>
         <p id="pantry-error-text"></p>
         <button id="pantry-retry" class="button button-secondary" type="button">Try again</button>
       </div>
 
+      <!-- 5.2: summary and the items list -->
       <p id="pantry-summary" class="summary" hidden></p>
       <ul id="pantry-list" class="shelf"></ul>
 
+      <!-- 5.3: empty message -->
       <div id="pantry-empty" class="empty" hidden>
         <p>Your pantry is empty. Scan a package to add your first item.</p>
         <button id="go-scan" class="button button-primary" type="button">Scan a package</button>
       </div>
     </section>
 
-    <!-- ================= Assistant tab ================= -->
+    <!-- Step 6: Assistant tab - chat with the assistant about dates -->
+    <!-- Here user ask questions, we show the chat, suggestion chips and the ask box -->
     <section id="view-assistant" class="view" aria-labelledby="assistant-title" hidden>
       <div class="view-heading">
         <h1 id="assistant-title">Ask about dates</h1>
@@ -165,14 +195,17 @@
       </div>
       <p class="lead">Ask what a label means, or about something in your pantry.</p>
 
+      <!-- 6.1: the chat -->
       <div id="chat" class="chat" aria-live="polite"></div>
 
+      <!-- 6.2: suggestion chips -->
       <div id="suggestions" class="suggestions">
         <button class="chip" type="button">What does best before mean?</button>
         <button class="chip" type="button">What is a sell by date?</button>
         <button class="chip" type="button">What should I use first?</button>
       </div>
 
+      <!-- 6.3: the ask box -->
       <form id="ask-form" class="ask-form">
         <label for="question" class="visually-hidden">Your question</label>
         <input id="question" name="question" type="text" maxlength="300" autocomplete="off" placeholder="Ask a question" aria-describedby="question-count">
@@ -181,10 +214,12 @@
       </form>
     </section>
 
+    <!-- Step 7: safety note and the Edit item popup -->
+    <!-- 7.1: safety note, shown under every tab -->
     <p id="safety-note" class="safety-note">Printed dates are a guide, not a guarantee of food safety.</p>
   </main>
 
-  <!-- Edit one pantry item -->
+  <!-- 7.2: Edit item popup - change name, label or date of one pantry item -->
   <dialog id="edit-dialog" aria-labelledby="edit-title">
     <form id="edit-form" novalidate>
       <h2 id="edit-title">Edit item</h2>
@@ -213,6 +248,8 @@
     </form>
   </dialog>
 
+  <!-- Step 8: bottom tab bar, toast message and icon templates -->
+  <!-- 8.1: bottom tab bar - Home, Scan, Pantry and Assistant buttons -->
   <nav class="tab-bar" aria-label="Sections">
     <button id="tab-home" class="tab" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -232,9 +269,10 @@
     </button>
   </nav>
 
+  <!-- 8.2: toast - small message that pop up for a short time -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Icons for the Edit and Delete buttons on each pantry card. app.js copies them. -->
+  <!-- 8.3: icons for Edit and Delete buttons on each pantry card. app.js copy them. -->
   <template id="icon-edit">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 7.5l3 3" stroke="currentColor" stroke-width="2"/></svg>
   </template>
@@ -242,6 +280,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </template>
 
+  <!-- Step 9: load the scripts - sample data first, then app.js that run the whole page -->
   <script src="{{ url_for('static', filename='sample_data.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

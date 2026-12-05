@@ -1,17 +1,27 @@
 """
-measure_scans.py - how well the whole scan works, for the slides (PP-04).
+measure_scans.py - we check how good the whole scan works, numbers for the slides (PP-04).
 
-Runs read_label from scan.py, the same code POST /scans uses, on the ExpDate
+What we do in this file:
+  Step 1: settings: where the test lines are and which photo we start from
+  Step 2: load photo labels and label type of every test line
+  Step 3: for each photo, get real dates printed on it
+  Step 4: scan the photo same as POST /scans, and time it
+  Step 5: put result in one of five outcomes
+  Step 6: check label type when date is right
+  Step 7: on photos with two or more dates, check we gave the latest one
+  Step 8: print the numbers for the slides
+
+We run read_label from scan.py, same code POST /scans uses, on ExpDate
 training photos img_00701.jpg to img_01102.jpg. No model learned from these
-photos and no setting was chosen with them. For each photo it checks:
+photos and no setting was picked with them. For each photo we check:
   - the date: shown as sure and right, shown as sure but wrong, or sent to
-    the user to check ("Please check this"). A date counts as right when it is
-    one of the dates printed on the package (some print a production date too).
-  - the label type, when the date is right (against models/bert/test_lines.csv)
-  - on photos that print two or more different dates, whether the app filled
-    in the latest one: an expiry date always comes after a production date
+    user to check ("Please check this"). Date counts as right when it is
+    one of the dates printed on package (some print a production date too).
+  - the label type, when date is right (against models/bert/test_lines.csv)
+  - on photos that print two or more different dates, did app fill in
+    the latest one: expiry date always comes after production date
 
-Run from the project folder (needs the ExpDate photos, see the README):
+Run from project folder (needs the ExpDate photos, see the README):
     backend/.venv/bin/python backend/measure_scans.py
 """
 
@@ -24,11 +34,11 @@ from PIL import Image
 from dates import parse_date
 from scan import read_label
 
-# scan.py has added models/cnn to Python's search path, so prepare_data can be imported too.
+# scan.py already added models/cnn to Python search path, so we can import prepare_data too.
 from prepare_data import DATA_DIR, load_labels
 
 # -------------------------------------------------------------------
-# SETTINGS
+# Step 1: settings: where the test lines are and which photo we start from
 # -------------------------------------------------------------------
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 TEST_LINES_FILE = os.path.join(BACKEND_DIR, "..", "models", "bert", "test_lines.csv")
@@ -36,11 +46,11 @@ FIRST_PHOTO = 700     # position 700 in the sorted names is img_00701.jpg, as in
 
 
 # -------------------------------------------------------------------
-# MEASURE
+# MEASURE (steps 2 to 8 run when we start this file)
 # -------------------------------------------------------------------
 if __name__ == "__main__":
-    # Step 1: Load the photo labels, and the label type of every test line,
-    # looked up by (photo, printed date).
+    # Step 2: load photo labels and label type of every test line
+    # We look up label type by (photo, printed date).
     labels = load_labels("train")
     photo_names = sorted(labels.keys())[FIRST_PHOTO:]
     label_of = {}
@@ -48,6 +58,7 @@ if __name__ == "__main__":
         for row in csv.DictReader(file):
             label_of[(row["photo"], row["real_date"])] = row["label"]
 
+    # Counters for all the numbers we print at the end.
     outcomes = {
         "sure, right date": 0,
         "sure, wrong date": 0,
@@ -64,10 +75,10 @@ if __name__ == "__main__":
     seconds = 0.0
 
     for count, name in enumerate(photo_names, start=1):
-        # Step 2: The real dates on this photo as YYYY-MM-DD, using the same
-        # rules as the app. A printed date that can't be read as one day (it
-        # can be read two ways, or it isn't a real date) has no single right
-        # answer, so the right result for it is "check".
+        # Step 3: for each photo, get real dates printed on it
+        # Real dates are YYYY-MM-DD, with same rules as the app. Printed date that
+        # can't be read as one day (can be read two ways, or not a real date) has
+        # no one right answer, so right result for it is "check".
         real_dates = {}
         two_way = False
         for label in labels[name]["ann"]:
@@ -80,15 +91,15 @@ if __name__ == "__main__":
         if two_way:
             photos_with_two_way_dates += 1
 
-        # Step 3: Scan the photo exactly as POST /scans does, and time it.
+        # Step 4: scan the photo same as POST /scans, and time it
         with Image.open(os.path.join(DATA_DIR, "train", "images", name)) as picture:
             picture.load()
             start = time.time()
             result = read_label(picture)
             seconds += time.time() - start
 
-        # Step 4: Sort the result into one of the five outcomes. A date shown
-        # as sure but wrong is the risky one: nothing asks the user to check it.
+        # Step 5: put result in one of five outcomes
+        # Date shown as sure but wrong is the risky one: nothing asks user to check it.
         right_date = result["date"] is not None and result["date"] in real_dates
         if not result["requiresReview"]:
             if right_date:
@@ -102,21 +113,21 @@ if __name__ == "__main__":
         else:
             outcomes["check, wrong date filled in"] += 1
 
-        # Step 5: When the date is right, check the label type against the test line.
+        # Step 6: check label type when date is right (against the test line)
         if right_date:
             printed = real_dates[result["date"]]
             if (name, printed) in label_of:
                 expected = label_of[(name, printed)]
                 if expected == "other":
-                    expected = None      # the app sends null for "no label word"
+                    expected = None      # app sends null for "no label word"
                 labels_checked += 1
                 if result["labelType"] == expected:
                     labels_right += 1
 
-        # Step 6: When the photo prints two or more different dates, the one
-        # the user needs is the latest: an expiry date always comes after the
-        # production date. max() finds it, because YYYY-MM-DD text sorts in
-        # date order.
+        # Step 7: on photos with two or more dates, check we gave the latest one
+        # When photo prints two or more different dates, the one user needs is the
+        # latest: expiry date always comes after production date. max() finds it,
+        # because YYYY-MM-DD text sorts in date order.
         if len(real_dates) >= 2:
             photos_with_two_dates += 1
             if result["date"] == max(real_dates):
@@ -127,7 +138,7 @@ if __name__ == "__main__":
         if count % 100 == 0:
             print("Done", count, "photos")
 
-    # Step 7: Print the numbers for the slides.
+    # Step 8: print the numbers for the slides
     total = len(photo_names)
     sure = outcomes["sure, right date"] + outcomes["sure, wrong date"]
     check = total - sure

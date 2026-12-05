@@ -1,9 +1,14 @@
 """
-prepare_data.py - PP-03, step 1 of 3.
+prepare_data.py - first file of the CNN part (PP-03, step 1 of 3), makes the crops for training.
 
-Cuts every line of text that RapidOCR finds out of the ExpDate training photos
-and labels it 1 (holds a date) or 0 (not a date). Everything is saved to
-models/cnn/data/crops.npz, which train_cnn.py uses.
+What we do in this file:
+  Step 1: settings - folders, file names and sizes.
+  Step 2: helpers to open photos, find text boxes, check dates and cut crops (read_date.py use them too).
+  Step 3: read the labels and take the first 400 ExpDate training photos.
+  Step 4: start the RapidOCR text finder one time.
+  Step 5: go through every photo, cut out each text line (128 x 32, grey), give it label 1 (date) or 0.
+  Step 6: save all crops to models/cnn/data/crops.npz, train_cnn.py use this file.
+  Step 7: print the counts.
 
 Run from the project folder:
     backend/.venv/bin/python models/cnn/prepare_data.py
@@ -18,68 +23,73 @@ from PIL import Image, ImageOps
 from rapidocr import RapidOCR
 
 # -------------------------------------------------------------------
-# SETTINGS
+# SETTINGS - folders, file names and sizes
 # -------------------------------------------------------------------
+# Step 1: settings - folders, file names and sizes
 CNN_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(CNN_DIR, "data", "Products-Real")
 CROPS_FILE = os.path.join(CNN_DIR, "data", "crops.npz")
 
-NUMBER_OF_PHOTOS = 400          # the first 400 training photos, sorted by name
+NUMBER_OF_PHOTOS = 400          # we take first 400 training photos, sorted by name
 CROP_WIDTH = 128
 CROP_HEIGHT = 32
-DATE_CLASSES = ["date", "exp"]  # train labels dates "date"; evaluation uses "exp" and "date"
+DATE_CLASSES = ["date", "exp"]  # train photos say "date" for dates, evaluation photos say "exp" and "date"
 
 
 # -------------------------------------------------------------------
-# 1. HELPER FUNCTIONS (read_date.py uses these too)
+# HELPER FUNCTIONS (read_date.py also use these)
 # -------------------------------------------------------------------
+# Step 2: helpers to open photos, find text boxes, check dates and cut crops (read_date.py use them too)
+# 2.1: read the labels file
 def load_labels(folder):
-    """Read annotations.json from the "train" or "evaluation" folder."""
+    """Read annotations.json from "train" or "evaluation" folder."""
     path = os.path.join(DATA_DIR, folder, "annotations.json")
     with open(path, encoding="utf-8") as file:
         return json.load(file)
 
 
+# 2.2: open one photo the right way up
 def load_photo(path):
-    """Open a photo the right way up, as an RGB image."""
+    """Open photo the right way up, as RGB picture."""
     with Image.open(path) as photo:
-        # Phones save some photos sideways, with a note (EXIF) that says how
-        # to turn them. exif_transpose turns the photo so it matches the labels.
+        # Phones save some photos sideways, with a note (EXIF) that say how to turn it.
+        # exif_transpose turn the photo so it match the labels.
         photo = ImageOps.exif_transpose(photo)
         return photo.convert("RGB")
 
 
+# 2.3: find the text boxes on one photo with RapidOCR
 def find_text_boxes(engine, photo):
-    """Return one (x1, y1, x2, y2) box for every line of text RapidOCR finds."""
-    # RapidOCR takes the PIL photo as it is and changes it to the colour order
-    # it needs by itself. use_rec=False: only find where the text is, don't
-    # read it yet. use_cls (the rotation step) only matters when reading, so
-    # it stays off here.
+    """Give back one (x1, y1, x2, y2) box for every text line RapidOCR find."""
+    # 2.3.1: ask RapidOCR where the text is. It take the PIL photo as it is and
+    # fix the colour order by itself. use_rec=False: only find text, no reading yet.
+    # use_cls (the turn step) only matter for reading, so we keep it off.
     result = engine(photo, use_det=True, use_cls=False, use_rec=False)
     if result.boxes is None:
         return []
 
+    # 2.3.2: make each box a plain rectangle inside the photo
     width, height = photo.size
     boxes = []
     for corners in result.boxes:
-        # Each box comes as 4 corner points. The smallest and largest x and y
-        # turn it into a plain rectangle. Left and top are rounded down, right
-        # and bottom rounded up, so no text is cut off, and the box is kept
-        # inside the photo.
+        # Each box come as 4 corner points. We take smallest and biggest x and y.
+        # Left and top we round down, right and bottom round up, so no text get
+        # cut off, and we keep the box inside the photo.
         xs = [point[0] for point in corners]
         ys = [point[1] for point in corners]
         x1 = max(0, math.floor(min(xs)))
         y1 = max(0, math.floor(min(ys)))
         x2 = min(width, math.ceil(max(xs)))
         y2 = min(height, math.ceil(max(ys)))
-        # Skip boxes with no width or height left (it can happen at the photo edge).
+        # Skip box with no width or height left (can happen at photo edge).
         if x2 > x1 and y2 > y1:
             boxes.append((x1, y1, x2, y2))
     return boxes
 
 
+# 2.4: take the real date boxes from the labels
 def date_boxes_from_labels(photo_labels):
-    """Return the real date boxes of one photo from its labels."""
+    """Give back the real date boxes of one photo, from its labels."""
     date_boxes = []
     for label in photo_labels["ann"]:
         if label["cls"] in DATE_CLASSES:
@@ -87,54 +97,59 @@ def date_boxes_from_labels(photo_labels):
     return date_boxes
 
 
+# 2.5: check if one found box hold one real date
 def contains_date(box, date_box):
-    """True if the centre of the real date box is inside the found box."""
-    # RapidOCR boxes a whole printed line, like "Best Before: 21.01.22", while
-    # the label boxes only the date. So a found box counts as the date when
-    # the middle point of the real date box sits inside it.
+    """True if centre of the real date box is inside our found box."""
+    # RapidOCR box a whole printed line, like "Best Before: 21.01.22", but the
+    # label box only the date. So found box count as date when the middle point
+    # of the real date box sit inside it.
     x1, y1, x2, y2 = box
     centre_x = (date_box[0] + date_box[2]) / 2
     centre_y = (date_box[1] + date_box[3]) / 2
     return x1 <= centre_x <= x2 and y1 <= centre_y <= y2
 
 
+# 2.6: check if one found box hold any real date of the photo
 def box_has_a_date(box, date_boxes):
-    """True if the found box holds at least one of the photo's real dates."""
+    """True if found box hold at least one real date of the photo."""
     for date_box in date_boxes:
         if contains_date(box, date_box):
             return True
     return False
 
 
+# 2.7: cut one crop out and make it 128 x 32
 def cut_crop(gray_photo, box):
-    """Cut one box out of a grayscale photo, resized to 128 x 32 pixels."""
+    """Cut one box out of grey photo and resize it to 128 x 32 pixels."""
     crop = gray_photo.crop(box)
     crop = crop.resize((CROP_WIDTH, CROP_HEIGHT))
     return np.array(crop, dtype=np.uint8)
 
 
 # -------------------------------------------------------------------
-# 2. CUT AND LABEL THE CROPS
+# CUT AND LABEL THE CROPS
 # -------------------------------------------------------------------
 if __name__ == "__main__":
-    # Step 1: Load the labels and take the first 400 training photos.
+    # Step 3: read the labels and take the first 400 ExpDate training photos
     labels = load_labels("train")
     photo_names = sorted(labels.keys())[:NUMBER_OF_PHOTOS]
     print("Photos:", len(photo_names))
 
-    # Step 2: Start the text finder once. Starting it for every photo would be slow.
-    # log_level "warning" hides RapidOCR's start-up messages.
+    # Step 4: start the RapidOCR text finder one time.
+    # Only one time, because start it for every photo is slow.
+    # log_level "warning" hide RapidOCR start-up messages.
     engine = RapidOCR(params={"Global.log_level": "warning"})
 
-    # Step 3: For every photo, cut out each text box and label it.
+    # Step 5: go through every photo, cut out each text line (128 x 32, grey), give it label 1 (date) or 0
     crops = []
     crop_labels = []
-    photo_numbers = []          # which photo each crop came from (0 to 399)
+    photo_numbers = []          # which photo each crop come from (0 to 399)
     photos_without_boxes = 0
     real_dates = 0
     real_dates_in_a_box = 0
 
     for photo_number, name in enumerate(photo_names):
+        # 5.1: open the photo, make a grey copy, take its real dates and find its text boxes
         photo = load_photo(os.path.join(DATA_DIR, "train", "images", name))
         gray_photo = photo.convert("L")
         date_boxes = date_boxes_from_labels(labels[name])
@@ -143,6 +158,7 @@ if __name__ == "__main__":
         if len(boxes) == 0:
             photos_without_boxes += 1
 
+        # 5.2: cut each box out and give it label 1 (date) or 0 (no date)
         for box in boxes:
             crops.append(cut_crop(gray_photo, box))
             if box_has_a_date(box, date_boxes):
@@ -151,8 +167,8 @@ if __name__ == "__main__":
                 crop_labels.append(0)
             photo_numbers.append(photo_number)
 
-        # Count the real dates that sit inside at least one found box.
-        # A date that no box holds can never be found by the CNN later.
+        # 5.3: here we count real dates that sit inside at least one found box.
+        # If no box hold a date, the CNN can never find it later.
         for date_box in date_boxes:
             real_dates += 1
             for box in boxes:
@@ -163,13 +179,14 @@ if __name__ == "__main__":
         if (photo_number + 1) % 50 == 0:
             print("Done", photo_number + 1, "photos,", len(crops), "crops so far")
 
-    # Step 4: Save everything in one file. uint8 (0-255) keeps the file small.
+    # Step 6: save all crops to models/cnn/data/crops.npz, train_cnn.py use this file.
+    # We save as uint8 (0-255), it keep the file small.
     crops = np.array(crops, dtype=np.uint8)
     crop_labels = np.array(crop_labels, dtype=np.uint8)
     photo_numbers = np.array(photo_numbers)
     np.savez(CROPS_FILE, crops=crops, labels=crop_labels, photo_numbers=photo_numbers)
 
-    # Step 5: Print the counts.
+    # Step 7: print the counts
     number_of_dates = int(crop_labels.sum())
     print()
     print("Crops:", len(crops))
