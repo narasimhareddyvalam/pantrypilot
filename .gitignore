@@ -22,6 +22,3 @@ data/
 
 # macOS
 .DS_Store
-
-# Scratch files from the AI coding assistant (local only)
-.superpowers/
