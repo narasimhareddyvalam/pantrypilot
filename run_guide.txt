@@ -20,6 +20,9 @@ Or download ZIP from GitHub and unzip it.
 
 (If you used ZIP, folder name is pantrypilot-main, so do cd pantrypilot-main/backend)
 
+Server code is in backend folder, phone page files are in frontend folder.
+app.py opens the frontend files itself, so always run the app from backend folder.
+
 
 3. Make .venv folder and install packages
 

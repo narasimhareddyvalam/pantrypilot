@@ -105,13 +105,14 @@ The app shows two links. Open the first one on your laptop, or the second one on
 
 | Folder | What is in it |
 |---|---|
-| `backend/` | the app itself: the server, the phone page, the date rules and the pantry database |
+| `backend/` | the server: the scan, the date rules, the assistant and the pantry database |
+| `frontend/` | the phone page: `templates/index.html`, and `static/` with app.js, style.css and icons |
 | `models/cnn/` | the CNN that finds the date line |
 | `models/bert/` | the BERT model that picks the label |
 | `models/llm/` | our questions for the assistant and its answers |
 | `models/vae/` | the VAE and the example date pictures |
 | `models/gan/` | the GAN and the GAN vs VAE comparison |
-| `docs/` | final slides, roadmap and technical design |
+| `docs/` | final slides, product roadmap and technical design |
 | `run_guide.txt` | simple steps to run the app |
 
 ## Team
@@ -130,7 +131,7 @@ The app shows two links. Open the first one on your laptop, or the second one on
 - Google Gemini API, used under the Gemini API Terms of Service.
 - VAE: Kingma, D. P., & Welling, M. (2014). Auto-Encoding Variational Bayes. The layer layout follows the [Keras VAE example](https://keras.io/examples/generative/vae/) (Apache-2.0).
 - GAN: Goodfellow, I., et al. (2014). Generative Adversarial Networks.
-- Fonts in `backend/static/fonts`: Atkinson Hyperlegible Next and Doto (SIL Open Font License).
+- Fonts in `frontend/static/fonts`: Atkinson Hyperlegible Next and Doto (SIL Open Font License).
 
 ## For developers
 
