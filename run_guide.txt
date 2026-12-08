@@ -13,12 +13,15 @@ Clone with git:
 
 Or download ZIP from GitHub and unzip it.
 
+Or unzip GANfused.zip (our submission file).
+
 
 2. Go to backend folder
 
   cd pantrypilot/backend
 
 (If you used ZIP, folder name is pantrypilot-main, so do cd pantrypilot-main/backend)
+(If you used GANfused.zip, folder name is GANfused, so do cd GANfused/backend)
 
 Server code is in backend folder, phone page files are in frontend folder.
 app.py opens the frontend files itself, so always run the app from backend folder.

@@ -112,7 +112,7 @@ The app shows two links. Open the first one on your laptop, or the second one on
 | `models/llm/` | our questions for the assistant and its answers |
 | `models/vae/` | the VAE and the example date pictures |
 | `models/gan/` | the GAN and the GAN vs VAE comparison |
-| `docs/` | final slides, product roadmap and technical design |
+| `docs/` | final slides (pptx and pdf), product roadmap and technical design |
 | `run_guide.txt` | simple steps to run the app |
 
 ## Team
