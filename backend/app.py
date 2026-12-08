@@ -50,8 +50,10 @@ DEBUG = os.getenv("DEBUG", "false").strip().lower() == "true"
 # 1.3: max photo size. Phone photos are few MB, so anything bigger than this we refuse.
 MAX_UPLOAD_MB = 10
 
-# 1.4: make the Flask app and give it the max photo size
-app = Flask(__name__)
+# 1.4: make the Flask app and give it the max photo size.
+# The phone page lives in the frontend folder, next to this backend folder:
+# frontend/templates has index.html, frontend/static has app.js, style.css and icons.
+app = Flask(__name__, static_folder="../frontend/static", template_folder="../frontend/templates")
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
 
 # ---------------------------------------------------------------------------
